@@ -21,6 +21,10 @@
         bind:removeimage="removeImage"
         bind:previewerror="handlePreviewError"
       />
+      <view class="image-portrait-notice" role="note" aria-label="图片来源与肖像授权提醒">
+        <view class="image-portrait-notice__icon" aria-hidden="true">i</view>
+        <text>使用他人肖像须先获授权，公众人物未经授权请勿上传</text>
+      </view>
 
       <view class="section-block">
         <view class="section-label">
@@ -107,10 +111,6 @@
         </view>
       </view>
 
-      <view class="image-portrait-notice" role="note" aria-label="肖像授权提醒">
-        <view class="image-portrait-notice__icon" aria-hidden="true">i</view>
-        <text>他人肖像请先取得授权；公众人物未经授权请勿上传</text>
-      </view>
       <button class="button-primary home__submit home__submit--standard" style="width: 100%;" bindtap="startCreating" disabled="{{generating || submitting || uploadStatus === 'uploading' || uploadStatus === 'checking' || uploadStatus === 'rejected' || uploadStatus === 'error'}}" loading="{{generating || submitting}}">{{generating ? '正在生成' : (submitting ? '正在准备生成' : (generationMode === 'ai' ? (aiStyle === 'kawaii' ? '生成 Q版拼豆图' : (aiStyle === 'cartoon' ? '生成卡通拼豆图' : '生成极简拼豆图')) : '生成拼豆图'))}}</button>
     </view>
 
@@ -174,6 +174,10 @@
           </block>
         </view>
         <view class="text-cost">成功扣 {{textCost}} 次 · 失败不扣费 · {{aiRemaining === null ? '额度读取中' : '剩余 ' + aiRemaining + ' 次'}}</view>
+        <view class="image-portrait-notice image-portrait-notice--text" role="note" aria-label="AI 生图肖像提醒">
+          <view class="image-portrait-notice__icon" aria-hidden="true">i</view>
+          <text>请勿要求 AI 生成未经授权的真实人物或公众人物肖像</text>
+        </view>
         <button class="button-primary home__submit text-submit" style="width: 100%; background: {{creatingText || !promptLength || !textSizes.length || textOptionsLoading || textTaskPhase === 'pending' ? '#d8dae2' : '#12b466'}}; color: #fff; border-radius: 48rpx;" bindtap="startTextGeneration" disabled="{{creatingText || !promptLength || !textSizes.length || textOptionsLoading || textTaskPhase === 'pending'}}" loading="{{creatingText}}">{{creatingText ? '正在创建任务' : (textTaskPhase === 'pending' ? '正在生成灵感图' : '生成灵感图')}}</button>
         <view class="text-save-hint">生成结果会保存在作品中</view>
       </view>

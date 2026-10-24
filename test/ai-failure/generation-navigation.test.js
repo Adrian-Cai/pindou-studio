@@ -32,7 +32,9 @@ function setup(t, loggedIn = true) {
   const date = new Date()
   const today = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
   const user = authStore.getSnapshot().profile?.user ?? authStore.getSnapshot().user
-  storage.set(`image_portrait_notice:v1:${user?.id ?? 'guest'}`, today)
+  storage.set(`image_portrait_notice:v2:${user?.id ?? 'guest'}`, today)
+  storage.set(`ai_image_portrait_notice:v1:${user?.id ?? 'guest'}`, today)
+  storage.set(`text_portrait_notice:v1:${user?.id ?? 'guest'}`, today)
   global.wx = {
     getStorageSync: (key) => key === 'pindou-auth-session-v1' && loggedIn ? {
       token: 'opaque_token_12345678901234567890',
@@ -124,6 +126,7 @@ test('文生图防重复提交，传递尺寸，创建失败保留描述', async
   home.setData({ prompt: '  雨夜的小书店  ', promptLength: 9, textSizes: ['1280x720'], textSize: '1280x720' })
   const first = home.startTextGeneration()
   await home.startTextGeneration()
+  await new Promise((resolve) => setImmediate(resolve))
   assert.equal(submissions.length, 1)
   assert.equal(submissions[0][0], '雨夜的小书店')
   assert.equal(submissions[0][2], '1280x720')
@@ -329,9 +332,9 @@ test('选图后、图片安全上传前按账号每天提示一次；取消不�
   }
   await chooseImage()
   assert.equal(calls.modals.length, 1)
-  assert.equal(calls.modals[0].title, '肖像使用提醒')
-  assert.equal(calls.modals[0].confirmText, '已知晓')
-  assert.match(calls.modals[0].content, /AI 模式下还会提交给 AI 服务处理/)
+  assert.equal(calls.modals[0].title, '图片来源与肖像授权')
+  assert.equal(calls.modals[0].confirmText, '确认继续')
+  assert.match(calls.modals[0].content, /所选图片由你自行上传或拍摄/)
   assert.equal(imagePreparations, 0)
   assert.equal(securityUploads, 0)
   assert.equal(storage.size, 0)
@@ -358,6 +361,43 @@ test('选图后、图片安全上传前按账号每天提示一次；取消不�
   assert.equal(calls.modals.length, 3)
   assert.equal(imagePreparations, 2)
   assert.equal(securityUploads, 2)
+})
+
+test('AI 图生图首次提交须确认 AI 肖像处理，取消不创建任务', async (t) => {
+  const { home, calls, storage } = setup(t)
+  for (const key of storage.keys()) {
+    if (key.startsWith('ai_image_portrait_notice:')) storage.delete(key)
+  }
+  global.wx.showModal = async (options) => {
+    calls.modals.push(options)
+    return { confirm: false, cancel: true }
+  }
+  await home.startCreating()
+  assert.equal(calls.modals.length, 1)
+  assert.equal(calls.modals[0].title, 'AI 肖像使用确认')
+  assert.match(calls.modals[0].content, /提交 AI 服务处理/)
+  assert.deepEqual(calls.tasks, [])
+  assert.equal(storage.size, 2)
+})
+
+test('文生图首次提交须确认肖像要求，取消不创建任务', async (t) => {
+  const { home, calls, storage } = setup(t)
+  for (const key of storage.keys()) {
+    if (key.startsWith('text_portrait_notice:')) storage.delete(key)
+  }
+  home.setData({ prompt: '一只猫', promptLength: 3, textSizes: ['1024x1024'], textSize: '1024x1024' })
+  let submissions = 0
+  t.mock.method(textService, 'createTextGeneration', async () => { submissions += 1 })
+  global.wx.showModal = async (options) => {
+    calls.modals.push(options)
+    return { confirm: false, cancel: true }
+  }
+  await home.startTextGeneration()
+  assert.equal(calls.modals.length, 1)
+  assert.equal(calls.modals[0].title, 'AI 生图肖像提醒')
+  assert.match(calls.modals[0].content, /公众人物肖像/)
+  assert.equal(submissions, 0)
+  assert.equal(storage.size, 2)
 })
 
 test('入队期间重复点击不重复创建，异步保存使用点击时的完整输入', async (t) => {

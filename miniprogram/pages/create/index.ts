@@ -3,7 +3,7 @@ import { TEXT_INSPIRATIONS } from '../../config/text-inspirations'
 import { chooseSourceImage, createDraft, persistImage, prepareImageForContentSecurity } from '../../services/image-service'
 import { checkImageContent } from '../../services/content-security-service'
 import { ApiError } from '../../services/http-client'
-import type { GenerationMode, PatternDraft } from '../../models/pattern'
+import type { GenerationMode, PatternDraft, PatternSettings } from '../../models/pattern'
 import type { AiGenerationStyle } from '../../services/ai-generation-service'
 import { appStore } from '../../store/app-store'
 import { aiTaskManager } from '../../services/ai-generation-manager'
@@ -34,7 +34,7 @@ type TextTaskPhase = 'idle' | 'pending' | 'succeeded' | 'failed'
 /** 服务端没有精确进度，按固定间隔轮询任务状态。 */
 const TEXT_TASK_POLL_INTERVAL_MS = 2_000
 const TEXT_IMAGE_SIZE_ORDER = ['1024x1024', '1280x720', '720x1280']
-const IMAGE_PORTRAIT_NOTICE_VERSION = 'v1'
+const IMAGE_PORTRAIT_NOTICE_VERSION = 'v2'
 let currentUploadRequestId = 0
 
 interface GenerationModeOption {
@@ -140,6 +140,7 @@ Page({
   },
 
   _visible: false,
+  _portraitNoticeBusy: false,
   /** 当前页面上正在跟踪的文生图任务；空串表示本页没有任务 */
   _textTaskId: '',
   _textTaskTimer: 0 as ReturnType<typeof setTimeout>,
@@ -282,6 +283,13 @@ Page({
     }
     this.setData({ creatingText: true })
     try {
+      try {
+        if (!await confirmTextPortraitNotice()) return
+      } catch (error) {
+        logCreationError('text_portrait_notice_failed', error)
+        wx.showToast({ title: '提醒展示失败，请重试', icon: 'none' })
+        return
+      }
       const task = await createTextGeneration(prompt, createIdempotencyKey(), this.data.textSize)
       // 换任务即换展示位：先清掉上一张图，避免新任务未出图时还挂着旧结果
       this.setData({ textTaskImagePath: '', textTaskError: '', textTaskWorkId: '', textTaskWorkSaving: false, textTaskWorkError: '' })
@@ -455,6 +463,13 @@ Page({
     }
     this.setData({ creatingText: true })
     try {
+      try {
+        if (!await confirmTextPortraitNotice()) return
+      } catch (error) {
+        logCreationError('text_portrait_notice_failed', error)
+        wx.showToast({ title: '提醒展示失败，请重试', icon: 'none' })
+        return
+      }
       const task = await createTextGeneration(prompt, createIdempotencyKey(), size)
       this.setData({ textTaskImagePath: '', textTaskError: '', textTaskWorkId: '', textTaskWorkSaving: false, textTaskWorkError: '' })
       this.applyTextTask(task)
@@ -637,7 +652,7 @@ Page({
   },
 
   async startCreating() {
-    if (this.data.generating || this.data.submitting) return
+    if (this.data.generating || this.data.submitting || this._portraitNoticeBusy) return
     if (!this.data.sourceImagePath) {
       wx.showToast({ title: '请先上传图片', icon: 'none' })
       return
@@ -652,18 +667,33 @@ Page({
       return
     }
 
-    if (this.data.generationMode === 'ai' && !hasAiLogin()) return
+    const mode = this.data.generationMode
+    if (mode === 'ai' && !hasAiLogin()) return
+    const input = {
+      sourceImagePath: this.data.sourceImagePath,
+      contentSecurityImagePath: this.data.contentSecurityImagePath,
+      securityCheckId: this.data.securityCheckId,
+      aiStyle: this.data.aiStyle,
+      settings: { ...this.data.settings },
+    }
+    this._portraitNoticeBusy = true
     let noticeConfirmed = false
     try {
       noticeConfirmed = await confirmImagePortraitNotice()
+      if (noticeConfirmed && mode === 'ai') {
+        noticeConfirmed = await confirmAiImagePortraitNotice()
+      }
     } catch (error) {
+      noticeConfirmed = false
       logCreationError('portrait_notice_failed', error)
       wx.showToast({ title: '提醒展示失败，请重试', icon: 'none' })
+    } finally {
+      this._portraitNoticeBusy = false
     }
     if (!noticeConfirmed) return
 
-    if (this.data.generationMode === 'ai') {
-      await this.startAiCreating()
+    if (mode === 'ai') {
+      await this.startAiCreating(input)
       return
     }
 
@@ -672,7 +702,7 @@ Page({
     wx.showLoading({ title: '正在生成', mask: true })
 
     try {
-      const draft = await createDraft(this.data.sourceImagePath, this.data.settings, 'standard')
+      const draft = await createDraft(input.sourceImagePath, input.settings, 'standard')
       appStore.setCurrentDraft(draft)
       wx.navigateTo({ url: '/packages/editor/index' })
     } catch (error) {
@@ -688,26 +718,29 @@ Page({
    * AI 模式：任务入队后进入生成页，复用进度动效与失败操作。
    * 任务仍由 aiTaskManager 驱动，离开创作页后不阻塞新的创作流程。
    */
-  async startAiCreating(): Promise<void> {
+  async startAiCreating(input: {
+    sourceImagePath: string
+    contentSecurityImagePath: string
+    securityCheckId: string
+    aiStyle: AiGenerationStyle
+    settings: PatternSettings
+  }): Promise<void> {
     if (this.data.submitting) return
     if (!hasAiLogin()) return
     this.setData({ submitting: true })
-    // 固定本次提交的输入，避免保存期间用户换图或调参串到同一任务。
-    const { sourceImagePath: selectedImagePath, contentSecurityImagePath, securityCheckId, aiStyle } = this.data
-    const settings = { ...this.data.settings }
     try {
       // 选图临时路径在 App 重启后会失效，永久化后才能保证封面不白图、重试可用
-      const sourceImagePath = await persistImage(selectedImagePath)
-      const inputImagePath = contentSecurityImagePath
-        ? await persistImage(contentSecurityImagePath)
+      const sourceImagePath = await persistImage(input.sourceImagePath)
+      const inputImagePath = input.contentSecurityImagePath
+        ? await persistImage(input.contentSecurityImagePath)
         : undefined
 
       const taskId = await aiTaskManager.createTask({
         sourceImagePath,
         inputImagePath,
-        securityCheckId,
-        style: aiStyle,
-        settings,
+        securityCheckId: input.securityCheckId,
+        style: input.aiStyle,
+        settings: input.settings,
       })
       if (!this._visible) return
       await new Promise<void>((resolve) => {
@@ -744,15 +777,39 @@ function hasAiLogin(): boolean {
 }
 
 async function confirmImagePortraitNotice(): Promise<boolean> {
+  return confirmDailyPortraitNotice(
+    `image_portrait_notice:${IMAGE_PORTRAIT_NOTICE_VERSION}`,
+    '图片来源与肖像授权',
+    '所选图片由你自行上传或拍摄，将用于拼豆制作和必要的内容安全审核。若图片含有他人可识别肖像，请先取得其对本次处理的单独同意和必要授权；未经授权的公众人物肖像请勿上传。',
+  )
+}
+
+async function confirmAiImagePortraitNotice(): Promise<boolean> {
+  return confirmDailyPortraitNotice(
+    'ai_image_portrait_notice:v1',
+    'AI 肖像使用确认',
+    'AI 风格转换会将所选图片提交 AI 服务处理。请确认图片中没有未经授权的他人或公众人物肖像；不得将结果用于冒充、误导或侵害他人权益。',
+  )
+}
+
+async function confirmTextPortraitNotice(): Promise<boolean> {
+  return confirmDailyPortraitNotice(
+    'text_portrait_notice:v1',
+    'AI 生图肖像提醒',
+    '请勿要求 AI 生成未经授权的真实人物或公众人物肖像，也不要使用描述冒充、模仿可识别真人。确认后再提交本次描述。',
+  )
+}
+
+async function confirmDailyPortraitNotice(scope: string, title: string, content: string): Promise<boolean> {
   const user = authStore.getSnapshot().profile?.user ?? authStore.getSnapshot().user
-  const key = `image_portrait_notice:${IMAGE_PORTRAIT_NOTICE_VERSION}:${user?.id ?? 'guest'}`
+  const key = `${scope}:${user?.id ?? 'guest'}`
   const now = new Date()
   if (isDailyNoticeAcknowledged(wx.getStorageSync(key), now)) return true
 
   const result = await wx.showModal({
-    title: '肖像使用提醒',
-    content: '所选图片会用于生成拼豆图和必要的内容安全审核；AI 模式下还会提交给 AI 服务处理。若图片中包含他人可识别肖像，请先告知本人并取得其对本次处理的单独同意和必要授权；未经授权的公众人物肖像请勿上传。',
-    confirmText: '已知晓',
+    title,
+    content,
+    confirmText: '确认继续',
     cancelText: '取消',
   })
   if (!result.confirm) return false

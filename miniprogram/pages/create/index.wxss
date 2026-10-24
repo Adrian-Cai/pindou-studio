@@ -553,15 +553,18 @@ page {
 
 .image-portrait-notice {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 12rpx;
-  margin: 24rpx 0 -8rpx;
-  padding: 0 4rpx;
+  margin: 12rpx 0 4rpx;
+  padding: 12rpx 16rpx;
+  border-radius: 12rpx;
+  background: var(--color-primary-surface);
   color: var(--color-text-secondary);
-  font-size: 20rpx;
-  line-height: 32rpx;
-  white-space: nowrap;
+  font-size: 23rpx;
+  line-height: 34rpx;
 }
+
+.image-portrait-notice--text { margin: 12rpx 0; }
 
 .image-portrait-notice__icon {
   display: flex;
