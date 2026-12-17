@@ -282,6 +282,7 @@ export const REQUIRED_INDEXES: readonly RequiredDatabaseObject[] = [
   { table: "pindou_quota_transactions", label: "额度流水时间索引", includes: ["(user_id, created_at)"] },
   { table: "pindou_quota_transactions", label: "每日额度唯一索引", includes: ["unique index", "(user_id, type, quota_kind, quota_date)", "daily_grant", "where"] },
   { table: "pindou_quota_transactions", label: "购买发放唯一索引", includes: ["unique index", "(order_id)", "purchase_grant", "where"] },
+  { table: "pindou_quota_transactions", label: "退款扣回唯一索引", includes: ["unique index", "(order_id)", "'refund'", "where"] },
   { table: "pindou_quota_transactions", label: "下载扣减唯一索引", includes: ["unique index", "(download_record_id)"] },
   { table: "pindou_quota_transactions", label: "AI 扣减幂等唯一索引", includes: ["unique index", "(idempotency_key)", "usage_debit", "ai_generation", "where"] },
   { table: "pindou_orders", label: "微信交易号唯一索引", includes: ["unique index", "(wx_transaction_id)"] },

@@ -583,13 +583,22 @@ export class PostgresPaymentService extends PaymentReconciliationService impleme
       }
       const state = queriedPaymentState(verified);
       if (state === "PAID") {
+        if (verified.actualPriceFen === null) {
+          // 渠道没给实付金额：不能按订单快照放款，也不能关单，交给补单轮询下轮重查。
+          await this.updateAttemptQuery(attempt.id, "UNKNOWN", "provider_price_missing");
+          throw new AppError(409, "PAYMENT_STATUS_CONFIRMING", "支付状态确认中，请稍后重试");
+        }
         await this.confirmAndGrant(orderId, {
           attemptId: attempt.id,
           mchOrderNo: verified.mchOrderNo,
           transactionId: verified.transactionId,
-          actualPriceFen: verified.actualPriceFen,
           payerOpenid: openid,
           paidAt: verified.paidTimeSeconds ? new Date(verified.paidTimeSeconds * 1_000) : this.now(),
+          fact: {
+            source: "xpay_query_order",
+            priceFen: verified.actualPriceFen,
+            verifiedAt: this.now(),
+          },
         });
         throw new AppError(409, "ORDER_ALREADY_PAID", "订单已支付", { orderId });
       }
@@ -746,13 +755,21 @@ export class PostgresPaymentService extends PaymentReconciliationService impleme
     const state = queriedPaymentState(verified);
     const currentTime = this.now();
     if (state === "PAID") {
+      if (verified.actualPriceFen === null) {
+        await this.updateAttemptQuery(existing.attempt.id, "UNKNOWN", "provider_price_missing");
+        throw new AppError(409, "PAYMENT_STATUS_CONFIRMING", "支付状态确认中，请稍后重试");
+      }
       await this.confirmAndGrant(orderId, {
         attemptId: existing.attempt.id,
         mchOrderNo: verified.mchOrderNo,
         transactionId: verified.transactionId,
-        actualPriceFen: verified.actualPriceFen,
         payerOpenid: existing.openid,
         paidAt: verified.paidTimeSeconds ? new Date(verified.paidTimeSeconds * 1_000) : currentTime,
+        fact: {
+          source: "xpay_query_order",
+          priceFen: verified.actualPriceFen,
+          verifiedAt: currentTime,
+        },
       });
       throw new AppError(409, "ORDER_ALREADY_PAID", "订单已支付", { orderId });
     }

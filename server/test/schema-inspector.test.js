@@ -60,3 +60,42 @@ test("schema inspection accepts PostgreSQL's rendered prompt length checks", asy
   assert.equal(report.differences.includes("pindou_text_image_generation_jobs 缺少文生图提示词长度 CHECK"), false);
   assert.equal(report.differences.includes("pindou_works 缺少作品来源提示词 CHECK"), false);
 });
+
+/** 按 PostgreSQL 渲染的 indexdef 形状喂两条部分唯一索引，验证契约认得形状而非只看 valid。 */
+function inspectionClient(definitions) {
+  return {
+    async query(sql) {
+      if (sql.includes("current_setting('server_version')")) {
+        return { rows: [{ server_version: "17.6", database_version: "PostgreSQL 17.6" }] };
+      }
+      if (sql.includes("FROM pg_catalog.pg_indexes")) {
+        return { rows: definitions.map((definition) => ({ table_name: "pindou_quota_transactions", definition })) };
+      }
+      return { rows: [] };
+    },
+    release() {},
+  };
+}
+
+const PURCHASE_GRANT_INDEX = "CREATE UNIQUE INDEX uq_pindou_quota_transactions_purchase_grant ON public.pindou_quota_transactions USING btree (order_id) WHERE ((type)::text = 'purchase_grant'::text)";
+const REFUND_INDEX = "CREATE UNIQUE INDEX uq_pindou_quota_transactions_refund ON public.pindou_quota_transactions USING btree (order_id) WHERE ((type)::text = 'refund'::text)";
+
+test("schema inspection accepts both payment idempotency partial unique indexes", async () => {
+  const report = await inspectDatabaseSchema(
+    { connect: async () => inspectionClient([PURCHASE_GRANT_INDEX, REFUND_INDEX]) },
+    "public",
+  );
+
+  assert.equal(report.differences.includes("pindou_quota_transactions 缺少购买发放唯一索引"), false);
+  assert.equal(report.differences.includes("pindou_quota_transactions 缺少退款扣回唯一索引"), false);
+});
+
+test("schema inspection still demands the refund index when only the grant index exists", async () => {
+  const report = await inspectDatabaseSchema(
+    { connect: async () => inspectionClient([PURCHASE_GRANT_INDEX]) },
+    "public",
+  );
+
+  assert.equal(report.differences.includes("pindou_quota_transactions 缺少购买发放唯一索引"), false);
+  assert.equal(report.differences.includes("pindou_quota_transactions 缺少退款扣回唯一索引"), true);
+});

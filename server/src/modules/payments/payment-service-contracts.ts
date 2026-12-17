@@ -121,6 +121,22 @@ export const DEFAULT_RECONCILE_OPTIONS: PendingOrderReconcileOptions = {
 };
 
 /**
+ * 放款前必须提供的「渠道侧已验证的支付事实」。
+ *
+ * 边界：只能由服务端主动查单（xpay query_order）或旧通道平台证书验签解密的结果构造，
+ * 绝不接受客户端参数或推送报文字段。confirmAndGrant 把它列为必填参数，
+ * 是为了让「未来新增一条放款路径却忘了验真」在 tsc 阶段就直接报错，
+ * 而不是等上线后靠人记得。priceFen 为 number 而非 null：
+ * 渠道没返回实付金额时就该拒绝放款、交给补单轮询重试，不能用订单快照兜底。
+ */
+export interface VerifiedPaymentFact {
+  readonly source: "xpay_query_order" | "wechat_apiv3_notification";
+  /** 渠道侧返回的实付金额（分）。 */
+  readonly priceFen: number;
+  readonly verifiedAt: Date;
+}
+
+/**
  * 退款处置结果。
  *
  * `clawedBack` 是**实际扣回的次数**，不是购买次数：虚拟商品一旦被消耗就收不回来，

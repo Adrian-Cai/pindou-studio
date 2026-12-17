@@ -1,3 +1,11 @@
+/**
+ * 职责：支付结算 —— 发货推送/退款推送/iOS 退款问询的处置，以及唯一的放款出口 confirmAndGrant。
+ * 边界：只信「服务端向渠道查单验真」或「平台证书验签解密」得到的事实，绝不采信推送报文里的支付结论；
+ *       不负责下单、签名、HTTP 协议编解码，也不直接对外暴露（confirmAndGrant 是 protected）。
+ * 调用方：PostgresPaymentService / PaymentReconciliationService 继承本类；HTTP 路由只经公开方法进入。
+ * 关键点：放款前必须有 VerifiedPaymentFact；渠道未返回实付金额时 fail closed 并交给补单轮询；
+ *       订单行锁、状态机、付款人/金额/交易号一致性与额度流水部分唯一索引共同保证不重复发放。
+ */
 import { createHash } from "node:crypto";
 import type { Pool } from "pg";
 import { AppError, notFound } from "../../shared/app-error";
@@ -14,7 +22,7 @@ import type {
   RefundNotification,
   VirtualPayGateway,
 } from "./virtual-pay-client";
-import type { RefundOutcome } from "./payment-service-contracts";
+import type { RefundOutcome, VerifiedPaymentFact } from "./payment-service-contracts";
 import type { OrderRow, PaymentAttemptRow } from "./payment-service-model";
 import { decryptOpenidOrEmpty, queriedPaymentState } from "./payment-service-model";
 
@@ -256,23 +264,20 @@ export class PaymentSettlementService {
       console.error(JSON.stringify({ event: "virtual_payment_refund_alert", reason: "wechat_fact_mismatch", orderId, attemptId: attempt.id }));
       return { applied: false, clawedBack: 0 };
     }
-    try {
-      if (attempt.order_status === "pending") {
-        await this.confirmAndGrant(orderId, {
-          attemptId: attempt.id,
-          mchOrderNo: verified.mchOrderNo,
-          transactionId: verified.transactionId,
-          actualPriceFen: verified.actualPriceFen,
-          payerOpenid: input.openId,
-          paidAt: verified.paidTimeSeconds ? new Date(verified.paidTimeSeconds * 1_000) : this.now(),
-        });
-      } else if (attempt.order_status !== "paid") {
-        await this.finishPaymentEvent(event.id, "DATA_MISMATCH", "refund_order_not_paid");
-        return { applied: false, clawedBack: 0 };
-      }
-    } catch (error: unknown) {
-      await this.finishPaymentEvent(event.id, "PROCESS_FAILED", error instanceof AppError ? error.code : "refund_payment_confirmation_failed");
-      throw error;
+    /**
+     * 不再在退款链里给 pending 订单补发权益：退款查单的结论是 REFUNDED，
+     * 拿它当「已支付事实」放款语义不成立，渠道缺实付金额时还会二次失败。
+     * 发货推送丢失的漏发单一律交给 5 分钟补单轮询按正常发货链补发，之后再扣回。
+     */
+    if (attempt.order_status !== "paid") {
+      await this.finishPaymentEvent(event.id, "DATA_MISMATCH", "refund_order_not_paid");
+      console.error(JSON.stringify({
+        event: "virtual_payment_refund_alert",
+        reason: "refund_order_not_paid",
+        orderId,
+        attemptId: attempt.id,
+      }));
+      return { applied: false, clawedBack: 0 };
     }
 
     const currentTime = this.now();
@@ -356,7 +361,7 @@ export class PaymentSettlementService {
              download_record_id, idempotency_key, note, created_at
            ) VALUES ($1, $2, $3, 'refund', $4, 'payment', 'purchased', NULL,
                      $5, NULL, $6, $7, $8)
-           ON CONFLICT DO NOTHING`,
+           ON CONFLICT (order_id) WHERE type = 'refund' DO NOTHING`,
           [
             createEntityId("qt"),
             order.user_id,
@@ -528,6 +533,26 @@ export class PaymentSettlementService {
       return { duplicate: true };
     }
 
+    /**
+     * 渠道已确认 PAID 却没返回实付金额：不能按订单快照记账（等于放弃金额校验），
+     * 也不能抛错（微信会按协议重试最多 15 次，放大成告警噪音）。
+     * 静默返回 duplicate=true 让平台停手，订单保持 pending、attempt 标 UNKNOWN，
+     * 交给 5 分钟补单轮询下轮重查 —— 候选筛选是 status IN ('ISSUED','UNKNOWN')，
+     * 这里若把订单置 paid 或把 attempt 留成终态，延迟到账就会变成永久丢单。
+     */
+    if (verified.actualPriceFen === null) {
+      console.error(JSON.stringify({
+        event: "virtual_payment_price_missing",
+        orderId,
+        outTradeNo,
+      }));
+      if (event.attemptId) {
+        await this.updateAttemptQuery(event.attemptId, "UNKNOWN", "provider_price_missing");
+      }
+      await this.finishPaymentEvent(event.id, "QUERY_FAILED", "provider_price_missing");
+      return { duplicate: true };
+    }
+
     const paidAt = verified.paidTimeSeconds
       ? new Date(verified.paidTimeSeconds * 1_000)
       : this.now();
@@ -536,9 +561,13 @@ export class PaymentSettlementService {
         attemptId: event.attemptId ?? undefined,
         mchOrderNo: verified.mchOrderNo,
         transactionId: verified.transactionId,
-        actualPriceFen: verified.actualPriceFen,
         payerOpenid: openid,
         paidAt,
+        fact: {
+          source: "xpay_query_order",
+          priceFen: verified.actualPriceFen,
+          verifiedAt: this.now(),
+        },
       });
       await this.finishPaymentEvent(event.id, "PROCESSED");
       return outcome;
@@ -552,10 +581,12 @@ export class PaymentSettlementService {
   }
 
   /**
-   * 置订单为 paid 并写入一次性购买额度流水。
+   * 置订单为 paid 并写入一次性购买额度流水 —— 全仓唯一的放款出口。
    *
    * 幂等三重保障：① SELECT FOR UPDATE 行锁串行化并发回调；② UPDATE 带 status='pending' 条件；
-   * ③ 额度流水唯一索引 + ON CONFLICT DO NOTHING。任一层漏判都不会重复发放。
+   * ③ 额度流水部分唯一索引 + 带冲突目标的 ON CONFLICT DO NOTHING。任一层漏判都不会重复发放。
+   * 前置不变式：调用方必须传 VerifiedPaymentFact（渠道侧已验真的付款事实）；
+   * 本方法不自行查单，也不会因为「金额字段缺失」就跳过金额比对。
    */
   protected async confirmAndGrant(
     orderId: string,
@@ -563,9 +594,9 @@ export class PaymentSettlementService {
       readonly attemptId?: string | undefined;
       readonly mchOrderNo: string | null;
       readonly transactionId: string | null;
-      readonly actualPriceFen: number | null;
       readonly payerOpenid: string;
       readonly paidAt: Date;
+      readonly fact: VerifiedPaymentFact;
     },
   ): Promise<{ readonly duplicate: boolean }> {
     const client = await this.pool.connect();
@@ -599,8 +630,9 @@ export class PaymentSettlementService {
       if (payerOpenid !== payment.payerOpenid) {
         throw new AppError(400, "PAYMENT_PAYER_MISMATCH", "支付付款人与订单归属不一致");
       }
-      // 实付金额已知时必须与订单快照一致，防止改价/越权下单
-      if (payment.actualPriceFen !== null && payment.actualPriceFen !== order.price_fen) {
+      // 实付金额必须与订单快照一致：fact.priceFen 是渠道侧返回值，缺失时调用方已 fail closed。
+      // 运行时再挡一次非有限数，防止 JS 调用方绕过类型层传进 null / NaN。
+      if (!Number.isFinite(payment.fact.priceFen) || payment.fact.priceFen !== order.price_fen) {
         throw new AppError(400, "PAYMENT_ORDER_MISMATCH", "支付金额与订单不符");
       }
       if (payment.attemptId) {
@@ -685,7 +717,7 @@ export class PaymentSettlementService {
            download_record_id, idempotency_key, note, created_at
          ) VALUES ($1, $2, $3, 'purchase_grant', $4, 'payment', 'purchased', NULL,
                    $5, NULL, $6, $7, $8)
-         ON CONFLICT DO NOTHING
+         ON CONFLICT (order_id) WHERE type = 'purchase_grant' DO NOTHING
          RETURNING id`,
         [
           createEntityId("qt"),
@@ -698,7 +730,13 @@ export class PaymentSettlementService {
           paidAt,
         ],
       );
-      if (!inserted.rows[0]) throw new Error("订单 purchase_grant 额度流水幂等冲突");
+      if (!inserted.rows[0]) {
+        // 唯一索引挡住了重复流水：保留本事务刚写好的 status='paid'，不能整体回滚，
+        // 否则会留下「额度已发、订单还 pending」的不一致，下一轮补单还会再来一次。
+        await client.query("COMMIT");
+        console.warn(JSON.stringify({ event: "payment_grant_conflict", orderId: order.id }));
+        return { duplicate: true };
+      }
       await client.query("COMMIT");
       console.log(JSON.stringify({
         event: "payment_granted",
@@ -738,9 +776,15 @@ export class PaymentSettlementService {
     return this.confirmAndGrant(notification.orderId, {
       mchOrderNo: null,
       transactionId: notification.transactionId,
-      actualPriceFen: notification.amountFen,
       payerOpenid: notification.payerOpenid,
       paidAt: notification.paidAt ?? this.now(),
+      // 旧通道没有 queryOrder：平台证书 RSA 验签 + AES-GCM 解密后的密文字段本身就是
+      // 同等强度的渠道事实，amountFen 由 requiredInteger 解析，恒非 null。
+      fact: {
+        source: "wechat_apiv3_notification",
+        priceFen: notification.amountFen,
+        verifiedAt: this.now(),
+      },
     });
   }
 }

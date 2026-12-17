@@ -120,6 +120,17 @@ test("已支付订单从 order 对象解析出金额与交易号", async () => {
   assert.equal(result.mchOrderNo, "channel-1");
 });
 
+test("已支付但金额字段缺失时返回 null，由放款层 fail closed", async () => {
+  const { fetcher } = recorder((url) => {
+    if (url.includes("/cgi-bin/token")) return tokenResponse();
+    // 微信偶发不回 paid_fee / order_fee：不能静默按 0 或订单快照记账
+    return jsonResponse({ errcode: 0, errmsg: "", order: { order_id: "order_1", status: 2 } });
+  });
+  const result = await gateway(fetcher).queryOrder({ openid: "openid-1", outTradeNo: "order_1" });
+  assert.equal(result.paid, true);
+  assert.equal(result.actualPriceFen, null);
+});
+
 test("未支付与已退款状态一律不判为已支付（fail-closed）", async () => {
   for (const status of [0, 1, 5, 6, 8]) {
     const { fetcher } = queryFetcher({ status });

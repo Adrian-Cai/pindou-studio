@@ -8,7 +8,8 @@ const {
   fakeVirtualGateway,
   fakeLegacyGateway,
   deliveryPool,
-  deliveryInput
+  deliveryInput,
+  captureConsole
 } = require("./payment-test-helpers.js");
 
 test("delivery grants quota once and a duplicate notification does not grant twice", async () => {
@@ -151,6 +152,57 @@ test("legacy notification still settles in-flight orders from the previous chann
   const result = await service.handleNotification({ rawBody: "{}", headers: {} });
   assert.equal(result.duplicate, false);
   assert.equal(pool.inserts.length, 1);
+});
+
+test("an existing grant ledger row settles the order instead of rolling the whole transaction back", async () => {
+  // 脏数据：订单还停在 pending，但 purchase_grant 流水已经存在（历史重复发放 / 人工修复）。
+  const pool = deliveryPool({}, null, { existingGrants: ["order_test"] });
+  const capture = captureConsole();
+  try {
+    const service = new PostgresPaymentService(pool, fakeVirtualGateway(), fakeLegacyGateway(), SECRET, () => NOW);
+    const outcome = await service.handleDelivery(deliveryInput());
+    assert.equal(outcome.duplicate, true);
+    assert.equal(pool.inserts.length, 0);
+    assert.equal(pool.conflicts, 1);
+    // status='paid' 与 INSERT 在同一事务里：命中唯一索引时不能整体回滚，
+    // 否则会留下「额度已发、订单还 pending」，下一轮补单还会再来一次。
+    assert.equal(pool.orderRow.status, "paid");
+    assert.equal(capture.warnings.filter((entry) => entry.event === "payment_grant_conflict").length, 1);
+  } finally {
+    capture.restore();
+  }
+});
+
+test("delivery withholds the grant when the verified order has no paid amount", async () => {
+  const pool = deliveryPool();
+  const gateway = fakeVirtualGateway({
+    async queryOrder() {
+      return {
+        paid: true,
+        state: "PAID",
+        mchOrderNo: "mch_order_1",
+        transactionId: "transaction_1",
+        paidTimeSeconds: Math.floor(NOW.getTime() / 1000),
+        // 微信偶发不回 paid_fee / order_fee：不能按订单快照记账，也不能抛错让平台重试 15 次
+        actualPriceFen: null,
+      };
+    },
+  });
+  const capture = captureConsole();
+  try {
+    const service = new PostgresPaymentService(pool, gateway, fakeLegacyGateway(), SECRET, () => NOW);
+    assert.deepEqual(await service.handleDelivery(deliveryInput()), { duplicate: true });
+    assert.equal(pool.inserts.length, 0);
+    assert.equal(pool.calls.some((call) => call.sql.includes("UPDATE pindou_orders")), false);
+    // attempt 必须标成 UNKNOWN，否则 5 分钟补单轮询的候选筛选扫不到，延迟到账会变成永久丢单
+    assert.equal(
+      pool.calls.some((call) => call.sql.includes("UPDATE pindou_payment_attempts") && call.parameters[1] === "UNKNOWN"),
+      true,
+    );
+    assert.equal(capture.errors.filter((entry) => entry.event === "virtual_payment_price_missing").length, 1);
+  } finally {
+    capture.restore();
+  }
 });
 
 /** 补单轮询的调度参数：静默期 3 分钟、兜底告警窗口 30 分钟；订单到期即按微信结果关单。 */

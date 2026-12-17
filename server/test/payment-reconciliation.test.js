@@ -13,6 +13,43 @@ const {
   reconcileService
 } = require("./payment-test-helpers.js");
 
+test("reconcile defers a paid order whose provider response has no amount", async () => {
+  const pool = deliveryPool({}, [candidateRow("order_test", 10 * 60_000)]);
+  const gateway = fakeVirtualGateway({
+    async queryOrder() {
+      return {
+        paid: true,
+        state: "PAID",
+        mchOrderNo: "mch_order_1",
+        transactionId: "transaction_1",
+        paidTimeSeconds: Math.floor(NOW.getTime() / 1000),
+        actualPriceFen: null,
+      };
+    },
+  });
+  const capture = captureConsole();
+  try {
+    const summary = await reconcileService(pool, gateway).reconcilePendingOrders();
+    assert.equal(summary.granted, 0);
+    assert.equal(summary.unresolved, 1);
+    assert.deepEqual(summary.attention, ["order_test"]);
+    assert.equal(pool.inserts.length, 0);
+    // attempt 标 UNKNOWN 才能被下一轮候选筛选扫到；删掉这一步的变异体应让本用例变红
+    assert.equal(
+      pool.calls.some((call) => call.sql.includes("UPDATE pindou_payment_attempts")
+        && call.parameters[1] === "UNKNOWN"
+        && call.parameters[2] === "provider_price_missing"),
+      true,
+    );
+    assert.equal(
+      capture.errors.filter((entry) => entry.event === "virtual_payment_reconcile_alert" && entry.reason === "provider_price_missing").length,
+      1,
+    );
+  } finally {
+    capture.restore();
+  }
+});
+
 test("reconcile grants quota when the delivery push never arrived", async () => {
   const pool = deliveryPool({}, [candidateRow("order_test", 10 * 60_000)]);
   const capture = captureConsole();

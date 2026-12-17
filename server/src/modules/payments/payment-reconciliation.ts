@@ -174,13 +174,34 @@ export class PaymentReconciliationService extends PaymentSettlementService {
         console.error(JSON.stringify({ event: "virtual_payment_reconcile_alert", reason, orderId: candidate.id, attemptId: candidate.attempt_id, ageMs }));
         return;
       }
+      // 渠道确认已付却没给实付金额：不按订单快照放款，标 UNKNOWN 让下一轮继续查。
+      // 连续超过 staleAfterMs 仍缺金额就升级为 stalled，由人工介入，避免无限静默重试。
+      if (verified.actualPriceFen === null) {
+        const priceMissingReason = "provider_price_missing";
+        await this.updateAttemptQuery(candidate.attempt_id, "UNKNOWN", priceMissingReason);
+        counter.unresolved += 1;
+        counter.attention.push(candidate.id);
+        if (ageMs >= this.reconcileOptions.staleAfterMs) counter.stalled += 1;
+        console.error(JSON.stringify({
+          event: "virtual_payment_reconcile_alert",
+          reason: priceMissingReason,
+          orderId: candidate.id,
+          attemptId: candidate.attempt_id,
+          ageMs,
+        }));
+        return;
+      }
       const outcome = await this.confirmAndGrant(candidate.id, {
         attemptId: candidate.attempt_id,
         mchOrderNo: verified.mchOrderNo,
         transactionId: verified.transactionId,
-        actualPriceFen: verified.actualPriceFen,
         payerOpenid: openid,
         paidAt: verified.paidTimeSeconds ? new Date(verified.paidTimeSeconds * 1_000) : currentTime,
+        fact: {
+          source: "xpay_query_order",
+          priceFen: verified.actualPriceFen,
+          verifiedAt: currentTime,
+        },
       });
       if (outcome.duplicate) {
         counter.duplicate += 1;

@@ -58,17 +58,37 @@ test("a failed refund leaves both the order and the quota untouched", async () =
   }
 });
 
-test("refund fact for a pending order first records the payment then refunds its quota", async () => {
+test("refund for a still-pending order defers delivery to the reconciliation poll", async () => {
   const pool = refundPool({ order: { status: "pending" } });
   const capture = captureConsole();
   try {
     const outcome = await refundService(pool).handleRefund(refundInput());
+    // 退款查单的结论是 REFUNDED，不能拿它当「已支付事实」在退款事务里补发权益。
+    // 漏发的发货推送由 5 分钟补单轮询按正常发货链补发，之后再由退款链扣回。
+    assert.equal(outcome.applied, false);
+    assert.equal(outcome.clawedBack, 0);
+    assert.equal(pool.orderRow.status, "pending");
+    assert.equal(pool.inserts.length, 0);
+    assert.equal(
+      capture.errors.filter((entry) => entry.event === "virtual_payment_refund_alert" && entry.reason === "refund_order_not_paid").length,
+      1,
+    );
+  } finally {
+    capture.restore();
+  }
+});
+
+test("a duplicate refund ledger row is absorbed by the partial unique index", async () => {
+  const pool = refundPool({ purchasedRemaining: 8, existingRefunds: ["order_test"] });
+  const capture = captureConsole();
+  try {
+    const outcome = await refundService(pool).handleRefund(refundInput());
     assert.equal(outcome.applied, true);
-    assert.equal(outcome.clawedBack, 30);
+    // ON CONFLICT (order_id) WHERE type = 'refund' 命中时不能产生第二条扣回流水，
+    // 否则同一订单会被扣两次，把 purchased 余额打成负数。
+    assert.equal(pool.inserts.length, 0);
+    assert.equal(pool.conflicts, 1);
     assert.equal(pool.orderRow.status, "refunded");
-    assert.equal(pool.inserts.length, 2);
-    assert.equal(pool.inserts[0][3], 30);
-    assert.equal(pool.inserts[1][3], -30);
   } finally {
     capture.restore();
   }

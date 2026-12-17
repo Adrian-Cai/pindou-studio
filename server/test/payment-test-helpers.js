@@ -210,10 +210,15 @@ function existingOrderPool(orderOverrides = {}) {
   return pool;
 }
 
-function deliveryPool(orderOverrides = {}, candidates = null) {
+function deliveryPool(orderOverrides = {}, candidates = null, options = {}) {
   const updates = [];
   const updateSql = [];
   const inserts = [];
+  // 模拟 026 迁移建的两条部分唯一索引：同一 (order_id, type) 只能有一条流水。
+  // 只有 SQL 带对应冲突目标时才按索引语义去重；删掉冲突目标的变异体会真的插入第二条，
+  // 这样「ON CONFLICT 写对没有」才是一条可被测死的断言，而不是恒真的空断言。
+  const seenGrants = new Set(options.existingGrants ?? []);
+  const seenRefunds = new Set(options.existingRefunds ?? []);
   const orderRow = {
     id: "order_test",
     user_id: "usr_a",
@@ -315,18 +320,28 @@ function deliveryPool(orderOverrides = {}, candidates = null) {
       return { rows: [], rowCount: 1 };
     }
     if (sql.includes("INSERT INTO pindou_quota_transactions")) {
+      const type = sql.includes("'purchase_grant'") ? "purchase_grant" : "refund";
+      const seen = type === "purchase_grant" ? seenGrants : seenRefunds;
+      const conflictTarget = `ON CONFLICT (order_id) WHERE type = '${type}' DO NOTHING`;
+      if (sql.includes(conflictTarget) && seen.has(parameters[4])) {
+        pool.conflicts += 1;
+        return { rows: [] };
+      }
+      seen.add(parameters[4]);
       pool.inserts.push(parameters);
-      return { rows: [{ id: "qt_grant_1" }] };
+      return { rows: [{ id: `qt_${type}_1` }] };
     }
     // 已有 granting 流水时返回行，用于复现「重复通知不再发放」
     if (sql.includes("FROM pindou_quota_transactions")) {
-      return { rows: pool.inserts.length > 0 ? [{ id: "qt_grant_1" }] : [] };
+      const seen = sql.includes("'purchase_grant'") ? seenGrants : seenRefunds;
+      return { rows: seen.has(parameters[0]) ? [{ id: "qt_existing" }] : [] };
     }
     throw new Error(`unexpected SQL: ${sql}`);
   });
   pool.updates = updates;
   pool.updateSql = updateSql;
   pool.inserts = inserts;
+  pool.conflicts = 0;
   pool.attempt = attempt;
   pool.orderRow = orderRow;
   return pool;
@@ -418,6 +433,9 @@ function reconcileService(pool, gateway) {
 function refundPool(options = {}) {
   const updates = [];
   const inserts = [];
+  // 与 deliveryPool 同构：模拟 (order_id) WHERE type='refund' / 'purchase_grant' 的部分唯一索引。
+  const seenRefunds = new Set(options.existingRefunds ?? []);
+  const seenGrants = new Set(options.existingGrants ?? []);
   const orderRow = {
     id: "order_test",
     user_id: "usr_a",
@@ -506,13 +524,22 @@ function refundPool(options = {}) {
       return { rows: [] };
     }
     if (sql.includes("INSERT INTO pindou_quota_transactions")) {
+      const type = sql.includes("'refund'") ? "refund" : "purchase_grant";
+      const seen = type === "refund" ? seenRefunds : seenGrants;
+      const conflictTarget = `ON CONFLICT (order_id) WHERE type = '${type}' DO NOTHING`;
+      if (sql.includes(conflictTarget) && seen.has(parameters[4])) {
+        pool.conflicts += 1;
+        return { rows: [] };
+      }
+      seen.add(parameters[4]);
       pool.inserts.push(parameters);
-      return { rows: [{ id: "qt_refund_1" }] };
+      return { rows: [{ id: `qt_${type}_1` }] };
     }
     throw new Error(`unexpected SQL: ${sql}`);
   });
   pool.updates = updates;
   pool.inserts = inserts;
+  pool.conflicts = 0;
   pool.attempt = attempt;
   pool.orderRow = orderRow;
   return pool;
