@@ -12,9 +12,11 @@ import { AppError } from "../shared/app-error";
 import {
   decryptPushBody,
   extractPushCiphertext,
+  verifyPushFreshness,
   verifyPushRequest,
   verifyPushSignature,
 } from "../modules/payments/virtual-pay-push";
+import { pushReplayKey } from "../modules/payments/virtual-pay-replay-guard";
 import { readRawBody } from "./request-body";
 import {
   DELIVERY_EVENT,
@@ -84,6 +86,21 @@ export async function handleVirtualPayNotifyRoute(
       const ciphertext = push?.encodingAesKey ? extractPushCiphertext(received) : null;
       if (!verifyPushRequest(push, query, ciphertext)) {
         throw new AppError(403, "INVALID_CALLBACK_SIGNATURE", "虚拟支付推送签名校验失败");
+      }
+      /**
+       * 明文模式的 signature 只覆盖 token/timestamp/nonce，不含报文体，也没有新鲜度。
+       * 验签通过后再补两道本地检查：签名必须是最近生成的，且同一份请求只能投递一次。
+       * 放在 try 内是为了复用下面的统一失败分支（200 + ErrCode=1、不发货），
+       * 不引入新的响应形态；GET 握手不发货，刻意不加这两道检查。
+       */
+      const replay = dependencies.virtualPayPushReplay;
+      if (replay?.enabled) {
+        const nowMs = Date.now();
+        const fresh = verifyPushFreshness(query.timestamp, Math.floor(nowMs / 1_000), replay.toleranceSeconds);
+        const key = pushReplayKey(query.nonce, query.timestamp, received);
+        if (!fresh || !replay.guard.consume(key, replay.toleranceSeconds, nowMs)) {
+          throw new AppError(403, "INVALID_CALLBACK_SIGNATURE", "虚拟支付推送已过期或重放");
+        }
       }
       if (ciphertext && push?.encodingAesKey) {
         rawBody = decryptPushBody(ciphertext, push.encodingAesKey, push.appId);

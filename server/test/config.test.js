@@ -202,10 +202,28 @@ test("虚拟支付推送凭据：全空合法，配了一半或长度不对则�
     token: "",
     encodingAesKey: "",
     appId: "test_app_id",
+    toleranceSeconds: 300,
+    replayGuardEnabled: true,
   });
   assert.deepEqual(
     readConfig({ ...validEnvironment, VIRTUAL_PAY_PUSH_TOKEN: "push-token" }).virtualPayPush,
-    { token: "push-token", encodingAesKey: "", appId: "test_app_id" },
+    { token: "push-token", encodingAesKey: "", appId: "test_app_id", toleranceSeconds: 300, replayGuardEnabled: true },
+  );
+  assert.deepEqual(
+    readConfig({
+      ...validEnvironment,
+      VIRTUAL_PAY_PUSH_TOLERANCE_SECONDS: "600",
+      VIRTUAL_PAY_PUSH_REPLAY_GUARD_ENABLED: "false",
+    }).virtualPayPush,
+    {
+      token: "", encodingAesKey: "", appId: "test_app_id",
+      toleranceSeconds: 600, replayGuardEnabled: false,
+    },
+  );
+  assert.throws(
+    () => readConfig({ ...validEnvironment, VIRTUAL_PAY_PUSH_TOLERANCE_SECONDS: "10" }),
+    (error) => error instanceof ConfigError
+      && error.issues.includes("VIRTUAL_PAY_PUSH_TOLERANCE_SECONDS 必须是 60 到 3600 的整数"),
   );
   assert.throws(
     () => readConfig({

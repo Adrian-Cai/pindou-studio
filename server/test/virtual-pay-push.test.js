@@ -7,10 +7,12 @@ const { startHttpServer } = require("../dist/http/server.js");
 const {
   decryptPushBody,
   extractPushCiphertext,
+  verifyPushFreshness,
   verifyPushMessageSignature,
   verifyPushRequest,
   verifyPushSignature,
 } = require("../dist/modules/payments/virtual-pay-push.js");
+const { createPushReplayGuard } = require("../dist/modules/payments/virtual-pay-replay-guard.js");
 
 const APP_ID = "wxappid0000000001";
 const TOKEN = "pindou_push_token";
@@ -68,7 +70,8 @@ function deliveryDouble(calls) {
   };
 }
 
-async function withServer(payments, virtualPayPush, run) {
+/** 每个 server 用独立的 guard，避免用例之间互相把 nonce 用掉。 */
+async function withServer(payments, virtualPayPush, run, replay = {}) {
   const unused = new Proxy({}, { get() { return async () => { throw new Error("unexpected dependency call"); }; } });
   const running = await startHttpServer(createHttpApplication({
     database: { async check() { return { status: "up" }; } },
@@ -84,6 +87,11 @@ async function withServer(payments, virtualPayPush, run) {
     payments,
     coverMaximumBytes: 1024,
     virtualPayPush,
+    virtualPayPushReplay: {
+      enabled: replay.enabled ?? true,
+      toleranceSeconds: replay.toleranceSeconds ?? 300,
+      guard: replay.guard ?? createPushReplayGuard(),
+    },
   }), "127.0.0.1", 0);
   try {
     await run(`http://127.0.0.1:${running.port}`);
@@ -93,7 +101,7 @@ async function withServer(payments, virtualPayPush, run) {
 }
 
 test("verifyPushSignature 按 token/timestamp/nonce 字典序拼接校验", () => {
-  const timestamp = "1700000000";
+  const timestamp = String(Math.floor(Date.now() / 1_000));
   const nonce = "nonce12345";
   assert.equal(verifyPushSignature(TOKEN, {
     signature: sha1Hex([TOKEN, timestamp, nonce]),
@@ -106,7 +114,7 @@ test("verifyPushSignature 按 token/timestamp/nonce 字典序拼接校验", () =
 });
 
 test("verifyPushMessageSignature 把密文纳入签名，换一封密文就验不过", () => {
-  const timestamp = "1700000000";
+  const timestamp = String(Math.floor(Date.now() / 1_000));
   const nonce = "nonce12345";
   const ciphertext = encryptPushMessage(DELIVERY_JSON, ENCODING_AES_KEY, APP_ID);
   const signature = sha1Hex([TOKEN, timestamp, nonce, ciphertext]);
@@ -118,7 +126,7 @@ test("verifyPushMessageSignature 把密文纳入签名，换一封密文就验�
 });
 
 test("verifyPushRequest 必须验签；安全模式签名必须覆盖密文", () => {
-  const timestamp = "1700000000";
+  const timestamp = String(Math.floor(Date.now() / 1_000));
   const nonce = "nonce12345";
   const ciphertext = encryptPushMessage(DELIVERY_JSON, ENCODING_AES_KEY, APP_ID);
   const credentials = { token: TOKEN, encodingAesKey: ENCODING_AES_KEY, appId: APP_ID };
@@ -165,7 +173,7 @@ test("decryptPushBody 解出明文并核对 AppId", () => {
 });
 
 test("GET 握手：Token 未配置报 503，签名错报 403，成对则原样回显 echostr", async () => {
-  const timestamp = "1700000000";
+  const timestamp = String(Math.floor(Date.now() / 1_000));
   const nonce = "nonce12345";
   const calls = [];
   const credentials = { token: TOKEN, encodingAesKey: "", appId: APP_ID };
@@ -189,7 +197,7 @@ test("GET 握手：Token 未配置报 503，签名错报 403，成对则原样�
 });
 
 test("POST 明文推送带签名参数不再被拒，且能正常发货", async () => {
-  const timestamp = "1700000000";
+  const timestamp = String(Math.floor(Date.now() / 1_000));
   const nonce = "nonce12345";
   const signature = sha1Hex([TOKEN, timestamp, nonce]);
   const calls = [];
@@ -207,10 +215,11 @@ test("POST 明文推送带签名参数不再被拒，且能正常发货", async 
 });
 
 test("POST 签名错回 ErrCode=1 且不发货", async () => {
+  const timestamp = String(Math.floor(Date.now() / 1_000));
   const calls = [];
   await withServer(deliveryDouble(calls), { token: TOKEN, encodingAesKey: "", appId: APP_ID }, async (baseUrl) => {
     const response = await fetch(
-      `${baseUrl}/api/payments/virtual-notify?signature=deadbeef&timestamp=1700000000&nonce=nonce12345`,
+      `${baseUrl}/api/payments/virtual-notify?signature=deadbeef&timestamp=${timestamp}&nonce=nonce12345`,
       { method: "POST", body: DELIVERY_JSON },
     );
     assert.equal(response.status, 200);
@@ -220,7 +229,7 @@ test("POST 签名错回 ErrCode=1 且不发货", async () => {
 });
 
 test("POST 安全模式：解密后按 Event 分发，iOS 问询也能正常应答", async () => {
-  const timestamp = "1700000000";
+  const timestamp = String(Math.floor(Date.now() / 1_000));
   const nonce = "nonce12345";
   const credentials = { token: TOKEN, encodingAesKey: ENCODING_AES_KEY, appId: APP_ID };
   const calls = [];
@@ -251,7 +260,7 @@ test("POST 安全模式：解密后按 Event 分发，iOS 问询也能正常应�
 });
 
 test("POST 安全模式但 AppId 对不上时回 ErrCode=1 且不解密发货", async () => {
-  const timestamp = "1700000000";
+  const timestamp = String(Math.floor(Date.now() / 1_000));
   const nonce = "nonce12345";
   const ciphertext = encryptPushMessage(DELIVERY_JSON, ENCODING_AES_KEY, "wxsomeoneelse");
   const msgSignature = sha1Hex([TOKEN, timestamp, nonce, ciphertext]);
@@ -265,4 +274,83 @@ test("POST 安全模式但 AppId 对不上时回 ErrCode=1 且不解密发货", 
     assert.match(await response.text(), /<ErrCode>1<\/ErrCode>/);
     assert.equal(calls.length, 0);
   });
+});
+
+test("verifyPushFreshness 只接受容差内的安全整数时间戳", () => {
+  const now = Math.floor(Date.now() / 1_000);
+  assert.equal(verifyPushFreshness(String(now - 299), now, 300), true);
+  assert.equal(verifyPushFreshness(String(now - 301), now, 300), false);
+  assert.equal(verifyPushFreshness(String(now + 301), now, 300), false);
+  assert.equal(verifyPushFreshness(undefined, now, 300), false);
+  assert.equal(verifyPushFreshness("not-a-number", now, 300), false);
+});
+
+test("POST 过期的合法签名回 ErrCode=1 且不发货", async () => {
+  const timestamp = String(Math.floor(Date.now() / 1_000) - 3_600);
+  const nonce = "nonce_expired";
+  const signature = sha1Hex([TOKEN, timestamp, nonce]);
+  const calls = [];
+  await withServer(deliveryDouble(calls), { token: TOKEN, encodingAesKey: "", appId: APP_ID }, async (baseUrl) => {
+    const response = await fetch(
+      `${baseUrl}/api/payments/virtual-notify?signature=${signature}&timestamp=${timestamp}&nonce=${nonce}`,
+      { method: "POST", body: DELIVERY_JSON },
+    );
+    assert.equal(response.status, 200);
+    assert.match(await response.text(), /<ErrCode>1<\/ErrCode>/);
+    // 删除路由里的 freshness 调用，这条会变成发货，用例必须变红
+    assert.equal(calls.length, 0);
+  });
+});
+
+test("POST 同一份签名报文二次投递只发货一次", async () => {
+  const timestamp = String(Math.floor(Date.now() / 1_000));
+  const nonce = "nonce_replay";
+  const signature = sha1Hex([TOKEN, timestamp, nonce]);
+  const calls = [];
+  await withServer(deliveryDouble(calls), { token: TOKEN, encodingAesKey: "", appId: APP_ID }, async (baseUrl) => {
+    const url = `${baseUrl}/api/payments/virtual-notify?signature=${signature}&timestamp=${timestamp}&nonce=${nonce}`;
+    const first = await fetch(url, { method: "POST", body: DELIVERY_JSON });
+    assert.match(await first.text(), /<ErrCode>0<\/ErrCode>/);
+    const second = await fetch(url, { method: "POST", body: DELIVERY_JSON });
+    assert.match(await second.text(), /<ErrCode>1<\/ErrCode>/);
+    // 删掉 guard.consume 的登记，第二次也会发货，用例必须变红
+    assert.equal(calls.length, 1);
+  });
+});
+
+test("POST 安全模式同一密文二次重放被拒", async () => {
+  const timestamp = String(Math.floor(Date.now() / 1_000));
+  const nonce = "nonce_safe_replay";
+  const ciphertext = encryptPushMessage(DELIVERY_JSON, ENCODING_AES_KEY, APP_ID);
+  const msgSignature = sha1Hex([TOKEN, timestamp, nonce, ciphertext]);
+  const body = JSON.stringify({ Encrypt: ciphertext });
+  const calls = [];
+  await withServer(deliveryDouble(calls), { token: TOKEN, encodingAesKey: ENCODING_AES_KEY, appId: APP_ID }, async (baseUrl) => {
+    const url = `${baseUrl}/api/payments/virtual-notify?msg_signature=${msgSignature}&timestamp=${timestamp}&nonce=${nonce}&encrypt_type=aes`;
+    const first = await fetch(url, { method: "POST", body });
+    assert.match(await first.text(), /<ErrCode>0<\/ErrCode>/);
+    const second = await fetch(url, { method: "POST", body });
+    assert.match(await second.text(), /<ErrCode>1<\/ErrCode>/);
+    assert.equal(calls.length, 1);
+  });
+});
+
+test("关闭防重放开关后历史时间戳仍可发货（一键回滚）", async () => {
+  const timestamp = "1700000000";
+  const nonce = "nonce_switch_off";
+  const signature = sha1Hex([TOKEN, timestamp, nonce]);
+  const calls = [];
+  await withServer(
+    deliveryDouble(calls),
+    { token: TOKEN, encodingAesKey: "", appId: APP_ID },
+    async (baseUrl) => {
+      const response = await fetch(
+        `${baseUrl}/api/payments/virtual-notify?signature=${signature}&timestamp=${timestamp}&nonce=${nonce}`,
+        { method: "POST", body: DELIVERY_JSON },
+      );
+      assert.match(await response.text(), /<ErrCode>0<\/ErrCode>/);
+      assert.equal(calls.length, 1);
+    },
+    { enabled: false },
+  );
 });

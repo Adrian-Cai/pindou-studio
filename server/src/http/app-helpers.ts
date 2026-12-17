@@ -22,6 +22,7 @@ import type {
   RefundNotification,
 } from "../modules/payments/virtual-pay-client";
 import type { VirtualPayPushCredentials } from "../modules/payments/virtual-pay-push";
+import type { PushReplayGuard } from "../modules/payments/virtual-pay-replay-guard";
 import type { FavoriteListOptions, PostgresWorkService, WorkStatus } from "../modules/works/work-service";
 import type { AiPublicFailure } from "../modules/ai/error-contract";
 import { AppError, invalidArgument } from "../shared/app-error";
@@ -301,6 +302,15 @@ export interface HttpApplicationDependencies {
    * 缺失时握手会直接 503 —— 宁可让后台配置明着失败，也不要假装配好了却一条推送都收不到。
    */
   readonly virtualPayPush?: VirtualPayPushCredentials;
+  /**
+   * POST 推送验签通过后的新鲜度 / 一次性 nonce 防护。
+   * 缺省表示不启用（测试桩可不注入）；生产装配由 startApplication 显式提供。
+   */
+  readonly virtualPayPushReplay?: {
+    readonly enabled: boolean;
+    readonly toleranceSeconds: number;
+    readonly guard: PushReplayGuard;
+  };
   readonly capabilities?: {
     readonly wechatPay: boolean;
     readonly aiGeneration: boolean;

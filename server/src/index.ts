@@ -30,6 +30,7 @@ import { PostgresQuotaDownloadService } from "./modules/downloads/quota-download
 import { PostgresPaymentService } from "./modules/payments/payment-service";
 import { createWeChatPaymentGateway } from "./modules/payments/wechat-pay-client";
 import { createVirtualPayGateway } from "./modules/payments/virtual-pay-client";
+import { createPushReplayGuard } from "./modules/payments/virtual-pay-replay-guard";
 import { PostgresWorkService } from "./modules/works/work-service";
 import { PostgresTextImageWorkService } from "./modules/works/text-image-work-service";
 import { FileSystemContentSecurityMediaStorage } from "./modules/content-security/media-storage";
@@ -195,6 +196,11 @@ export async function startApplication(config: ServerConfig): Promise<RunningApp
         ),
         contentSecurityMediaMaximumBytes: config.contentSecurity.mediaMaximumBytes,
         virtualPayPush: config.virtualPayPush,
+        virtualPayPushReplay: {
+          enabled: config.virtualPayPush.replayGuardEnabled,
+          toleranceSeconds: config.virtualPayPush.toleranceSeconds,
+          guard: createPushReplayGuard(),
+        },
         aiGenerations,
         textGenerations,
         textImageWorks: new PostgresTextImageWorkService(pool, covers, aiFiles),

@@ -81,14 +81,18 @@ export interface VirtualPayReconcileConfig {
  * **收微信推送**——握手校验 Token、安全模式下解密消息体。两者都从 MP 后台同一片
  * 配置区生成，但作用面不同，密钥也应当分开，避免一处泄露连带另一处。
  *
- * 全空是合法的：表示后台走明文模式且服务端不校验来源（推送本身不被信任，
- * 放款依然靠 query_order 验真）。一旦配了 encodingAesKey 就必须同时配 token，
- * 否则解开了密文却不知道是谁发的。
+ * token 为空时 POST 推送一律 fail closed（回 ErrCode=1 且不发货），
+ * 只有 encodingAesKey 留空才表示后台选的是明文模式；放款依然只信 query_order 验真。
+ * 一旦配了 encodingAesKey 就必须同时配 token，否则解开了密文却不知道是谁发的。
  */
 export interface VirtualPayPushConfig {
   readonly token: string;
   readonly encodingAesKey: string;
   readonly appId: string;
+  /** POST 推送可接受的时间戳偏差（秒），默认 300，与旧通道回调容差同口径。 */
+  readonly toleranceSeconds: number;
+  /** 一键关闭新鲜度 + nonce 防重放；默认开启，仅用于联调或异常回滚。 */
+  readonly replayGuardEnabled: boolean;
 }
 
 export type HunyuanImageConfig =
@@ -410,7 +414,25 @@ function parseVirtualPayPushConfig(
   if (token && /\s/.test(token)) {
     issues.push("VIRTUAL_PAY_PUSH_TOKEN 不能包含空白字符");
   }
-  return { token, encodingAesKey, appId };
+  return {
+    token,
+    encodingAesKey,
+    appId,
+    toleranceSeconds: integer(
+      env,
+      "VIRTUAL_PAY_PUSH_TOLERANCE_SECONDS",
+      300,
+      60,
+      3_600,
+      issues,
+    ),
+    replayGuardEnabled: booleanValue(
+      env,
+      "VIRTUAL_PAY_PUSH_REPLAY_GUARD_ENABLED",
+      true,
+      issues,
+    ),
+  };
 }
 
 function parseHunyuanImageConfig(env: NodeJS.ProcessEnv, issues: string[]): HunyuanImageConfig {

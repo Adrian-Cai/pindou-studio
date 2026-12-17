@@ -48,6 +48,25 @@ export function verifyPushSignature(
 }
 
 /**
+ * 验签通过后的时间戳新鲜度检查。
+ *
+ * 不能塞进 verifyPushSignature：微信的签名输入是协议规定的 token/timestamp/nonce
+ * （安全模式再加 ciphertext），服务端无权单方面改动，否则所有合法推送都会验不过。
+ * 这里只判断「这条签名是不是刚生成的」，挡住泄露的旧签名被长期重放；
+ * 官方每次重试都会用当前时间重新签名，因此不会误拒正常重试。
+ */
+export function verifyPushFreshness(
+  timestamp: string | undefined,
+  nowSeconds: number,
+  toleranceSeconds: number,
+): boolean {
+  if (!timestamp) return false;
+  const seconds = Number(timestamp);
+  if (!Number.isSafeInteger(seconds)) return false;
+  return Math.abs(nowSeconds - seconds) <= toleranceSeconds;
+}
+
+/**
  * 安全模式的来源校验：msg_signature 把密文也算进签名里，
  * 因此换一封密文重放会验不过，比明文模式的 signature 更严。
  */
