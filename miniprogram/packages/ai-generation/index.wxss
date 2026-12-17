@@ -177,24 +177,24 @@
 .ai-generation-result-card__ruler--top .ai-generation-result-card__tick {
   bottom: 0;
   width: 1rpx;
-  height: 9rpx;
+  height: 7rpx;
 }
 
 .ai-generation-result-card__ruler--left .ai-generation-result-card__tick {
   right: 0;
-  width: 9rpx;
+  width: 7rpx;
   height: 1rpx;
 }
 
 .ai-generation-result-card__ruler--bottom .ai-generation-result-card__tick {
   top: 0;
   width: 1rpx;
-  height: 9rpx;
+  height: 7rpx;
 }
 
 .ai-generation-result-card__ruler--right .ai-generation-result-card__tick {
   left: 0;
-  width: 9rpx;
+  width: 7rpx;
   height: 1rpx;
 }
 
@@ -203,19 +203,19 @@
 }
 
 .ai-generation-result-card__ruler--top .ai-generation-result-card__tick--major {
-  height: 16rpx;
+  height: 12rpx;
 }
 
 .ai-generation-result-card__ruler--left .ai-generation-result-card__tick--major {
-  width: 16rpx;
+  width: 12rpx;
 }
 
 .ai-generation-result-card__ruler--bottom .ai-generation-result-card__tick--major {
-  height: 16rpx;
+  height: 12rpx;
 }
 
 .ai-generation-result-card__ruler--right .ai-generation-result-card__tick--major {
-  width: 16rpx;
+  width: 12rpx;
 }
 
 .ai-generation-result-card__ruler-label {
@@ -227,35 +227,39 @@
   transform-origin: center;
 }
 
+.ai-generation-result-card__tick--major .ai-generation-result-card__ruler-label {
+  color: #27313d;
+}
+
 .ai-generation-result-card__ruler-label--horizontal {
   box-sizing: border-box;
   width: 92rpx;
   margin-left: -46rpx;
   left: 0;
   text-align: center;
-  bottom: 17rpx;
+  bottom: 14rpx;
 }
 
 .ai-generation-result-card__ruler--bottom .ai-generation-result-card__ruler-label--horizontal {
-  top: 17rpx;
+  top: 14rpx;
   bottom: auto;
 }
 
 .ai-generation-result-card__ruler-label--vertical {
   top: 50%;
-  right: 0;
+  right: 14rpx;
   box-sizing: border-box;
-  width: 44rpx;
+  width: 30rpx;
   height: 24rpx;
   margin-top: -12rpx;
   line-height: 24rpx;
-  text-align: right;
+  text-align: center;
 }
 
 .ai-generation-result-card__ruler--right .ai-generation-result-card__ruler-label--vertical {
   right: auto;
-  left: 0;
-  text-align: left;
+  left: 14rpx;
+  text-align: center;
 }
 
 .ai-generation-result-card__board {
@@ -338,7 +342,11 @@
   }
 
   .ai-generation-result-card__ruler-label {
-    color: #c2cad3;
+    color: #9aa5b1;
+  }
+
+  .ai-generation-result-card__tick--major .ai-generation-result-card__ruler-label {
+    color: #e4e9ef;
   }
 
   .ai-generation-result-card__board {

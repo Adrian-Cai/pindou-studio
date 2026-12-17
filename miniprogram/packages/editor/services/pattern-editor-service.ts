@@ -80,8 +80,6 @@ export function drawPatternViewport(
   const axisHeight = board.top
   context.fillStyle = '#ffffff'
   context.fillRect(0, 0, canvasWidth, canvasHeight)
-  context.fillStyle = '#f7f7f7'
-  context.fillRect(board.left, board.top, board.width, board.height)
   const columns = draft.settings.width
   const rows = draft.settings.height
   // 缩放或格子尺寸退化到 <=0 时，下面所有除法都会产出 NaN/Infinity，
@@ -100,10 +98,15 @@ export function drawPatternViewport(
   const lastRow = Math.min(rows - 1, Math.floor((board.top + board.height - imageTop) / cellHeight))
   const radius = Math.min(cellWidth, cellHeight) * 0.44
 
+  const imageRight = imageLeft + columns * cellWidth
+  const imageBottom = imageTop + rows * cellHeight
+
   context.save()
   context.beginPath()
   context.rect(board.left, board.top, board.width, board.height)
   context.clip()
+  context.fillStyle = '#f7f7f7'
+  context.fillRect(imageLeft, imageTop, imageRight - imageLeft, imageBottom - imageTop)
   for (let row = firstRow; row <= lastRow; row++) {
     for (let column = firstColumn; column <= lastColumn; column++) {
       const cell = draft.cells[row * columns + column]
@@ -135,14 +138,14 @@ export function drawPatternViewport(
     for (let column = 0; column <= columns; column += 1) {
       if ((column % 10 === 0) !== major) continue
       const x = imageLeft + column * cellWidth
-      context.moveTo(x, board.top)
-      context.lineTo(x, board.top + board.height)
+      context.moveTo(x, imageTop)
+      context.lineTo(x, imageBottom)
     }
     for (let row = 0; row <= rows; row += 1) {
       if ((row % 10 === 0) !== major) continue
       const y = imageTop + row * cellHeight
-      context.moveTo(board.left, y)
-      context.lineTo(board.left + board.width, y)
+      context.moveTo(imageLeft, y)
+      context.lineTo(imageRight, y)
     }
     context.strokeStyle = major ? '#bb747e' : '#d7dce3'
     context.lineWidth = major ? 1 : 0.5
@@ -153,15 +156,34 @@ export function drawPatternViewport(
   context.restore()
 
   context.globalAlpha = 1
-  const fontSize = Math.max(8, Math.min(12, Math.min(axisWidth, axisHeight) * 0.42))
-  const columnTicks = buildCoordinateTicks(columns, rows)
-  const rowTicks = buildCoordinateTicks(rows, columns)
   const bottomAxisHeight = canvasHeight - board.top - board.height
   const rightAxisWidth = canvasWidth - board.left - board.width
-  const centerX = board.left + board.width / 2
-  const centerY = board.top + board.height / 2
-  context.fillStyle = '#27313d'
-  context.font = `${fontSize}px sans-serif`
+  const getTickLength = (axisSize: number, major: boolean) => (
+    major
+      ? Math.max(4, Math.min(8, axisSize * 0.28))
+      : Math.max(2.5, Math.min(5, axisSize * 0.16))
+  )
+  const topMajorLen = getTickLength(axisHeight, true)
+  const bottomMajorLen = getTickLength(bottomAxisHeight, true)
+  const leftMajorLen = getTickLength(axisWidth, true)
+  const rightMajorLen = getTickLength(rightAxisWidth, true)
+  // 文字放在主刻度线外侧独立区域正中，确保刻度线与数字彻底分离不叠压
+  const topLabelY = (axisHeight - topMajorLen) / 2
+  const bottomLabelY = board.top + board.height + bottomMajorLen + (bottomAxisHeight - bottomMajorLen) / 2
+  const leftLabelX = (axisWidth - leftMajorLen) / 2
+  const rightLabelX = board.left + board.width + rightMajorLen + (rightAxisWidth - rightMajorLen) / 2
+  const baseFontSize = Math.max(8, Math.min(11, Math.min(axisWidth, axisHeight) * 0.4))
+  const rowLabelBand = Math.max(1, Math.min(axisWidth - leftMajorLen, rightAxisWidth - rightMajorLen))
+  const rowFontSize = String(rows).length >= 3
+    ? Math.max(7, Math.min(baseFontSize, rowLabelBand / 2.05))
+    : baseFontSize
+  const columnTicks = buildCoordinateTicks(columns, rows, cellWidth)
+  const rowTicks = buildCoordinateTicks(rows, columns, cellHeight)
+  const visibleLeft = board.left - axisWidth
+  const visibleRight = board.left + board.width + rightAxisWidth
+  const visibleTop = board.top - axisHeight
+  const visibleBottom = board.top + board.height + bottomAxisHeight
+
   context.textAlign = 'center'
   context.textBaseline = 'middle'
   context.save()
@@ -171,12 +193,12 @@ export function drawPatternViewport(
   context.clip()
   for (const major of [false, true]) {
     context.beginPath()
+    const topLength = getTickLength(axisHeight, major)
+    const bottomLength = getTickLength(bottomAxisHeight, major)
     columnTicks.forEach((tick) => {
       if (tick.major !== major) return
-      const baseX = board.left + Number.parseFloat(tick.position) * board.width / 100
-      const x = centerX + transform.translateX + (baseX - centerX) * transform.scale
-      const topLength = major ? axisHeight * 0.58 : axisHeight * 0.3
-      const bottomLength = major ? bottomAxisHeight * 0.58 : bottomAxisHeight * 0.3
+      const x = imageLeft + (tick.coordinate - 0.5) * cellWidth
+      if (x < visibleLeft || x > visibleRight) return
       context.moveTo(x, board.top - topLength)
       context.lineTo(x, board.top)
       context.moveTo(x, board.top + board.height)
@@ -186,13 +208,17 @@ export function drawPatternViewport(
     context.lineWidth = major ? 1 : 0.6
     context.stroke()
   }
+  context.font = `${baseFontSize}px sans-serif`
   columnTicks.forEach((tick) => {
-    const baseX = board.left + Number.parseFloat(tick.position) * board.width / 100
-    const x = centerX + transform.translateX + (baseX - centerX) * transform.scale
-    context.fillText(tick.label, x, axisHeight / 2)
-    context.fillText(tick.label, x, board.top + board.height + bottomAxisHeight / 2)
+    if (!tick.label) return
+    const x = imageLeft + (tick.coordinate - 0.5) * cellWidth
+    if (x < visibleLeft || x > visibleRight) return
+    context.fillStyle = tick.major ? '#27313d' : '#5c6876'
+    context.fillText(tick.label, x, topLabelY)
+    context.fillText(tick.label, x, bottomLabelY)
   })
   context.restore()
+
   context.save()
   context.beginPath()
   context.rect(0, board.top, board.left, board.height)
@@ -200,12 +226,12 @@ export function drawPatternViewport(
   context.clip()
   for (const major of [false, true]) {
     context.beginPath()
+    const leftLength = getTickLength(axisWidth, major)
+    const rightLength = getTickLength(rightAxisWidth, major)
     rowTicks.forEach((tick) => {
       if (tick.major !== major) return
-      const baseY = board.top + Number.parseFloat(tick.position) * board.height / 100
-      const y = centerY + transform.translateY + (baseY - centerY) * transform.scale
-      const leftLength = major ? axisWidth * 0.58 : axisWidth * 0.3
-      const rightLength = major ? rightAxisWidth * 0.58 : rightAxisWidth * 0.3
+      const y = imageTop + (tick.coordinate - 0.5) * cellHeight
+      if (y < visibleTop || y > visibleBottom) return
       context.moveTo(board.left - leftLength, y)
       context.lineTo(board.left, y)
       context.moveTo(board.left + board.width, y)
@@ -215,11 +241,14 @@ export function drawPatternViewport(
     context.lineWidth = major ? 1 : 0.6
     context.stroke()
   }
+  context.font = `${rowFontSize}px sans-serif`
   rowTicks.forEach((tick) => {
-    const baseY = board.top + Number.parseFloat(tick.position) * board.height / 100
-    const y = centerY + transform.translateY + (baseY - centerY) * transform.scale
-    context.fillText(tick.label, axisWidth / 2, y)
-    context.fillText(tick.label, board.left + board.width + rightAxisWidth / 2, y)
+    if (!tick.label) return
+    const y = imageTop + (tick.coordinate - 0.5) * cellHeight
+    if (y < visibleTop || y > visibleBottom) return
+    context.fillStyle = tick.major ? '#27313d' : '#5c6876'
+    context.fillText(tick.label, leftLabelX, y)
+    context.fillText(tick.label, rightLabelX, y)
   })
   context.restore()
   context.textBaseline = 'alphabetic'

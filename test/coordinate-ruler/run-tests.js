@@ -13,6 +13,8 @@ require.extensions['.ts'] = (module, filename) => {
 const renderer = require('../../miniprogram/packages/editor/services/pattern-renderer.ts')
 const editor = require('../../miniprogram/packages/editor/services/pattern-editor-service.ts')
 const labelsDrawn = []
+const segmentsDrawn = []
+let currentPoint = null
 const context = {
   fillStyle: '',
   globalAlpha: 1,
@@ -22,7 +24,12 @@ const context = {
   textAlign: 'left',
   textBaseline: 'alphabetic',
   save() {}, restore() {}, rect() {}, clip() {}, fillRect() {}, beginPath() {},
-  moveTo() {}, lineTo() {}, stroke() {}, arc() {}, fill() {},
+  moveTo(x, y) { currentPoint = { x, y } },
+  lineTo(x, y) {
+    if (currentPoint) segmentsDrawn.push({ x1: currentPoint.x, y1: currentPoint.y, x2: x, y2: y, strokeStyle: this.strokeStyle })
+    currentPoint = { x, y }
+  },
+  stroke() {}, arc() {}, fill() {},
   fillText(text, x, y) { labelsDrawn.push({ text, x, y }) },
 }
 
@@ -33,18 +40,73 @@ for (const [size, otherSize] of [[1, 1], [7, 3], [20, 10], [23, 12], [32, 48], [
 const tenthTick = renderer.buildCoordinateTicks(12, 12)[9]
 assert.deepEqual({ coordinate: tenthTick.coordinate, label: tenthTick.label, major: tenthTick.major }, { coordinate: 10, label: '10', major: true })
 
+// 验证动态步长按单格屏幕像素在 [1, 2, 5, 10, 20] 中切换
+assert.equal(renderer.resolveCoordinateStep(64), 1)
+assert.equal(renderer.resolveCoordinateStep(64, 18), 1)
+assert.equal(renderer.resolveCoordinateStep(64, 9), 2)
+assert.equal(renderer.resolveCoordinateStep(64, 4.7), 5)
+assert.equal(renderer.resolveCoordinateStep(100, 3), 10)
+assert.equal(renderer.resolveCoordinateStep(158, 1.9), 20)
+
+// 64x64 @ ~4.7px/格（手机 100% 视角）：步长 5、首尾 1/64 间距充足保留、刻度降噪
+const dense64Ticks = renderer.buildCoordinateTicks(64, 64, 4.7)
+assert.deepEqual(
+  dense64Ticks.filter((tick) => tick.label).map((tick) => Number(tick.label)),
+  [1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 64],
+)
+assert.equal(dense64Ticks.length, 14)
+
+// 更窄屏幕（3.5px/格）下 1 与 5、60 与 64 间距不足 16px，自动隐藏首尾防止叠字且不留无字孤立刻度
+const narrow64Ticks = renderer.buildCoordinateTicks(64, 64, 3.5)
+assert.deepEqual(
+  narrow64Ticks.filter((tick) => tick.label).map((tick) => Number(tick.label)),
+  [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60],
+)
+assert.deepEqual(
+  narrow64Ticks.map((tick) => tick.coordinate),
+  [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60],
+)
+
+// 96x96 @ 3.33px/格：不产生 1 号无字长线或紧贴 95 的 96 号双竖线
+const ticks96 = renderer.buildCoordinateTicks(96, 96, 320 / 96)
+assert.equal(ticks96[0].coordinate, 5)
+assert.equal(ticks96[ticks96.length - 1].coordinate, 95)
+
+// 32x32 在 100%（10px/格 -> 步长 2）与 200%（20px/格 -> 步长 1）下自适应切换且刻度与文字分离
 const draft = { settings: { width: 32, height: 32 }, cells: Array(1024).fill({ color: 'transparent' }) }
 const board = { left: 44, top: 44, width: 320, height: 320 }
 const fitted = editor.calculateFittedImageSize(board.width, board.height, 32, 32)
 editor.drawPatternViewport(context, 408, 408, board, fitted, { scale: 1, translateX: 0, translateY: 0 }, draft)
-const baseLabel = labelsDrawn.find((item) => item.text === '10')
+const topLabelsAt1x = labelsDrawn.filter((item) => item.y === 18).map((item) => Number(item.text))
+assert.deepEqual(topLabelsAt1x, Array.from({ length: 16 }, (_, index) => (index + 1) * 2))
+const baseLabel = labelsDrawn.find((item) => item.text === '10' && item.y === 18)
 labelsDrawn.length = 0
 editor.drawPatternViewport(context, 408, 408, board, fitted, { scale: 2, translateX: 7, translateY: 5 }, draft)
-const transformedColumn = labelsDrawn.find((item) => item.text === '10' && item.y === 22)
-const transformedRow = labelsDrawn.find((item) => item.text === '10' && item.x === 22)
+const topLabelsAt2x = labelsDrawn.filter((item) => item.y === 18).map((item) => Number(item.text))
+assert(topLabelsAt2x.includes(10) && topLabelsAt2x.includes(11) && topLabelsAt2x.includes(12))
+const transformedColumn = labelsDrawn.find((item) => item.text === '10' && item.y === 18)
+const transformedRow = labelsDrawn.find((item) => item.text === '10' && item.x === 18)
 assert.equal(baseLabel.x, 139)
 assert.equal(transformedColumn.x, 81)
 assert.equal(transformedRow.y, 79)
+
+// 非正方形工作区（竖屏高画布）下，Y 轴坐标与网格线均限制在图纸实际范围内，不画进上下留白
+labelsDrawn.length = 0
+segmentsDrawn.length = 0
+const draft64 = { settings: { width: 64, height: 64 }, cells: Array(4096).fill({ color: 'transparent' }) }
+const tallBoard = { left: 22, top: 22, width: 320, height: 420 }
+const fitted64 = editor.calculateFittedImageSize(tallBoard.width, tallBoard.height, 64, 64)
+editor.drawPatternViewport(context, 364, 464, tallBoard, fitted64, { scale: 1, translateX: 0, translateY: 0 }, draft64)
+const firstRowLabel = labelsDrawn.find((item) => item.text === '1' && item.x < tallBoard.left)
+const expectedImageTop = tallBoard.top + (tallBoard.height - fitted64.height) / 2
+const expectedImageBottom = expectedImageTop + fitted64.height
+assert.equal(firstRowLabel.y, expectedImageTop + fitted64.cellHeight / 2)
+// 刻度线最长仅占外轴 28%（约 6.16px），文字中心位于外侧独立区域，与刻度线无重叠
+assert(firstRowLabel.x < tallBoard.left - Math.max(4, Math.min(8, tallBoard.left * 0.28)))
+// 竖向网格线仅覆盖图纸高度，不得延伸到 board.top / board.top + board.height 的留白区
+const verticalGridLines = segmentsDrawn.filter((seg) => seg.x1 === seg.x2 && seg.y1 !== seg.y2 && seg.y2 - seg.y1 > 50)
+assert(verticalGridLines.length > 0)
+assert(verticalGridLines.every((seg) => seg.y1 === expectedImageTop && seg.y2 === expectedImageBottom))
 
 const viewport = { left: 10, top: 20, width: 200, height: 200 }
 const image = { width: 200, height: 200, cellWidth: 10, cellHeight: 10 }

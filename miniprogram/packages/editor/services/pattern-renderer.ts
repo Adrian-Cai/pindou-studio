@@ -34,6 +34,8 @@ export interface PatternCanvasContext {
   fill(): void
 }
 
+const COORDINATE_LABEL_STEPS = [1, 2, 5, 10, 20] as const
+
 export interface CoordinateTick {
   coordinate: number
   position: string
@@ -41,24 +43,66 @@ export interface CoordinateTick {
   major: boolean
 }
 
+function getMinCoordinateLabelGap(count: number): number {
+  // 8~9px 字号下每个数字约占 6px，额外留白避免相邻坐标数字贴边或重叠
+  return Math.max(16, String(count).length * 6 + 4)
+}
+
 /**
- * 按 1 起算，为每格生成一个行列编号刻度。
- * shortcut: 页内大网格未放大时编号可能重叠，需要始终可读时改用分级标尺。
+ * 按当前单格屏幕像素计算不重叠的最小坐标步长（在 [1, 2, 5, 10, 20] 中选择）。
+ * 未传入 cellSizePx 时返回 1（如高清导出图需逐格完整标注）。
  */
-export function buildCoordinateTicks(size: number, otherSize: number): CoordinateTick[] {
+export function resolveCoordinateStep(size: number, cellSizePx?: number): number {
+  if (!cellSizePx || cellSizePx <= 0) return 1
+  const count = Math.max(1, Math.floor(size))
+  const minLabelGap = getMinCoordinateLabelGap(count)
+  return COORDINATE_LABEL_STEPS.find((step) => step * cellSizePx >= minLabelGap)
+    ?? COORDINATE_LABEL_STEPS[COORDINATE_LABEL_STEPS.length - 1]
+}
+
+/**
+ * 按 1 起算生成行列编号刻度；传入单格屏幕像素 cellSizePx 时启用分级标尺，
+ * 避免小格或未放大状态下坐标数字密集重叠。
+ */
+export function buildCoordinateTicks(
+  size: number,
+  otherSize: number,
+  cellSizePx?: number,
+): CoordinateTick[] {
   const count = Math.max(1, Math.floor(size))
   const crossCount = Math.max(1, Math.floor(otherSize))
   const extent = Math.min(count, crossCount) / count
   const offset = (1 - extent) / 2
-  return Array.from({ length: count }, (_, index) => {
+  const validCellPx = cellSizePx && cellSizePx > 0 ? cellSizePx : 0
+  const step = resolveCoordinateStep(count, validCellPx)
+  const minLabelGap = getMinCoordinateLabelGap(count)
+  // 首尾数字仅在与相邻主刻度间距足够时显示，防止 1 与 2、60 与 62 这类边界叠字
+  const showFirstLabel = step === 1 || step > count || (step - 1) * validCellPx >= minLabelGap
+  const lastAnchor = Math.floor(count / step) * step || (showFirstLabel ? 1 : 0)
+  const showLastLabel = step === 1 || (count - lastAnchor) * validCellPx >= minLabelGap
+  // 单格小于 6px 时收起逐格细刻度，只保留关键刻度线以降噪并减少渲染节点
+  const tickStep = validCellPx > 0 && validCellPx < 6 ? Math.min(step, 5) : 1
+
+  const ticks: CoordinateTick[] = []
+  for (let index = 0; index < count; index += 1) {
+    const coordinate = index + 1
+    const hasLabel = step === 1
+      || coordinate % step === 0
+      || (coordinate === 1 && showFirstLabel)
+      || (coordinate === count && showLastLabel)
+    const hasTick = tickStep === 1
+      || hasLabel
+      || coordinate % tickStep === 0
+    if (!hasTick) continue
     const position = offset + ((index + 0.5) / count) * extent
-    return {
-      coordinate: index + 1,
+    ticks.push({
+      coordinate,
       position: `${position * 100}%`,
-      label: String(index + 1),
-      major: index === 0 || (index + 1) % 10 === 0,
-    }
-  })
+      label: hasLabel ? String(coordinate) : '',
+      major: (coordinate === 1 && showFirstLabel) || coordinate % 10 === 0,
+    })
+  }
+  return ticks
 }
 
 /**

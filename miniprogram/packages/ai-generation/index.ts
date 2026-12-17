@@ -26,10 +26,15 @@ import { isNetworkError, queueWorkForSync } from '../../services/work-sync-servi
  */
 type PatternRendererModule = typeof import('../editor/services/pattern-renderer')
 let patternRendererPromise: Promise<PatternRendererModule> | null = null
+let loadedPatternRenderer: PatternRendererModule | null = null
 
 function loadPatternRenderer(): Promise<PatternRendererModule> {
   if (!patternRendererPromise) {
-    patternRendererPromise = require.async('../editor/services/pattern-renderer.js') as Promise<PatternRendererModule>
+    patternRendererPromise = (require.async('../editor/services/pattern-renderer.js') as Promise<PatternRendererModule>)
+      .then((module) => {
+        loadedPatternRenderer = module
+        return module
+      })
   }
   return patternRendererPromise
 }
@@ -150,6 +155,7 @@ Page({
   _panGesture: null as PanGestureStart | null,
   _pinchGesture: null as PinchGestureStart | null,
   _blockGestureUntilRelease: false,
+  _rulerSignature: '',
 
   onLoad(query?: Record<string, string | undefined>) {
     const from: TaskFrom = query?.from === 'projects' ? 'projects' : 'home'
@@ -230,7 +236,10 @@ Page({
     const isFailed = view.isFailed
     const isSucceeded = view.isSucceeded
     const isQueued = !isGenerating && !isFailed && !isSucceeded
-    if (!isSucceeded) this._previewRenderId += 1
+    if (!isSucceeded) {
+      this._previewRenderId += 1
+      this._rulerSignature = ''
+    }
     this.setData({
       isQueued,
       isGenerating,
@@ -338,6 +347,23 @@ Page({
     this.zoomTo(nextScalePercent(this.data.scalePercent, -1))
   },
 
+  buildRulerPatch(
+    draft: PatternDraft,
+    scalePercent: number,
+    renderer: PatternRendererModule | null = loadedPatternRenderer,
+  ): Partial<{ rulerColumns: CoordinateTick[]; rulerRows: CoordinateTick[] }> {
+    const { width, height } = draft.settings
+    if (!renderer || !this._boardWidth || !this._boardHeight || width <= 0 || height <= 0) return {}
+    const cellSizePx = Math.min(this._boardWidth / width, this._boardHeight / height) * (scalePercent / 100)
+    const rulerColumns = renderer.buildCoordinateTicks(width, height, cellSizePx)
+    const rulerRows = renderer.buildCoordinateTicks(height, width, cellSizePx)
+    const format = (ticks: CoordinateTick[]) => ticks.map((tick) => `${tick.coordinate}:${tick.label}`).join(',')
+    const signature = `${format(rulerColumns)}|${format(rulerRows)}`
+    if (signature === this._rulerSignature) return {}
+    this._rulerSignature = signature
+    return { rulerColumns, rulerRows }
+  },
+
   zoomTo(next: number) {
     const draft = this.data.draft
     if (!draft || !this._boardWidth || !this._boardHeight) return
@@ -350,6 +376,7 @@ Page({
       panY: clampPanOffset(this.data.panY * newScale / oldScale, this._boardHeight, next, extent.y, draft.settings.height),
       canZoomIn: next < MAX_SCALE_PERCENT,
       canZoomOut: next > MIN_SCALE_PERCENT,
+      ...this.buildRulerPatch(draft, next),
     })
   },
 
@@ -446,6 +473,7 @@ Page({
       panY,
       canZoomIn: scalePercent < MAX_SCALE_PERCENT,
       canZoomOut: scalePercent > MIN_SCALE_PERCENT,
+      ...this.buildRulerPatch(draft, scalePercent),
     })
   },
 
@@ -469,14 +497,14 @@ Page({
         this._boardRect = result
         const pixelRatio = Math.min(wx.getWindowInfo().pixelRatio || 1, 2)
         loadPatternRenderer()
-          .then(({ buildCoordinateTicks, drawPatternOnCanvas }) => {
+          .then((renderer) => {
             if (renderId !== this._previewRenderId) return
             const axisLengthX = Math.max(1, result.width)
             const axisLengthY = Math.max(1, result.height)
             const extent = getContentExtent(draft.settings.width, draft.settings.height)
+            this._rulerSignature = ''
             this.setData({
-              rulerColumns: buildCoordinateTicks(draft.settings.width, draft.settings.height),
-              rulerRows: buildCoordinateTicks(draft.settings.height, draft.settings.width),
+              ...this.buildRulerPatch(draft, this.data.scalePercent, renderer),
               panX: clampPanOffset(this.data.panX, axisLengthX, this.data.scalePercent, extent.x, draft.settings.width),
               panY: clampPanOffset(this.data.panY, axisLengthY, this.data.scalePercent, extent.y, draft.settings.height),
             })
@@ -485,7 +513,7 @@ Page({
             const canvas = wx.createOffscreenCanvas({ type: '2d', width, height })
             const context = canvas.getContext('2d') as PatternCanvasContext
             context.scale(pixelRatio, pixelRatio)
-            drawPatternOnCanvas(context, result.width, result.height, draft, true)
+            renderer.drawPatternOnCanvas(context, result.width, result.height, draft, true)
             wx.canvasToTempFilePath({
               canvas: canvas as unknown as WechatMiniprogram.IAnyObject,
               fileType: 'png',
