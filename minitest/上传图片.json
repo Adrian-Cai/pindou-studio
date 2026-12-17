@@ -1,0 +1,2283 @@
+{
+  "meta": {
+    "caseId": "bbe30f3b-666f-41aa-9d4c-7260c3ad8db7",
+    "caseName": "上传图片",
+    "remarks": "",
+    "version": "0.0.1",
+    "startTime": 1792379137222,
+    "endTime": 1792379235538,
+    "appid": "wx78d89d6e64966b18",
+    "casePath": "",
+    "caseType": "normal",
+    "commonParams": [
+      {
+        "key": "1792379235559",
+        "name": "",
+        "value": ""
+      }
+    ]
+  },
+  "env": {
+    "wxapplibVersion": "3.17.1",
+    "devtoolsVersion": "2.02.2609231",
+    "openid": "o6zAJs6-UAF9jUqjMjDMi29d4rac",
+    "entry": {
+      "path": "pages/home/index",
+      "query": "",
+      "scene": 1001
+    },
+    "mock": [
+      "request"
+    ],
+    "maxWaitFor": 10000,
+    "ignoreSelectors": [],
+    "mockAPIs": [],
+    "cleanCache": [
+      "none"
+    ],
+    "groupTouch": false,
+    "replaySetting": {
+      "screenshot": "none"
+    },
+    "simulatorType": "wechat",
+    "device": "iPhone 12/13 (Pro)",
+    "recordAPIs": []
+  },
+  "commands": [
+    {
+      "layer": "tool",
+      "commandType": "operate",
+      "command": "startRecord",
+      "waitfor": 0,
+      "timeStamp": 1792379137222,
+      "desc": ""
+    },
+    {
+      "tagName": "image",
+      "command": "touchstart",
+      "target": "/page-layout/view/scroll-view/view/view/view[1]/navigator[1]/view[1]/image",
+      "value": null,
+      "path": "pages/home/index",
+      "text": "",
+      "eventData": {
+        "detail": {},
+        "changedTouches": [
+          {
+            "clientX": 96.53124237060547,
+            "clientY": 421.53125,
+            "force": 1,
+            "pageX": 96.53124237060547,
+            "pageY": 421.53125,
+            "screenX": 385,
+            "screenY": 365
+          }
+        ],
+        "touches": [
+          {
+            "clientX": 96.53124237060547,
+            "clientY": 421.53125,
+            "force": 1,
+            "pageX": 96.53124237060547,
+            "pageY": 421.53125,
+            "screenX": 385,
+            "screenY": 365
+          }
+        ]
+      },
+      "targetCandidates": [
+        "/page-layout/view/scroll-view/view/view/view[1]/navigator[1]/view[1]/image"
+      ],
+      "timeStamp": 26783,
+      "waitfor": 10000,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "image",
+      "command": "touchend",
+      "target": "/page-layout/view/scroll-view/view/view/view[1]/navigator[1]/view[1]/image",
+      "value": null,
+      "path": "pages/home/index",
+      "text": "",
+      "eventData": {
+        "detail": {},
+        "changedTouches": [
+          {
+            "clientX": 96.53124237060547,
+            "clientY": 421.53125,
+            "pageX": 96.53124237060547,
+            "pageY": 421.53125,
+            "screenX": 385,
+            "screenY": 365
+          }
+        ],
+        "touches": []
+      },
+      "targetCandidates": [
+        "/page-layout/view/scroll-view/view/view/view[1]/navigator[1]/view[1]/image"
+      ],
+      "timeStamp": 26878,
+      "waitfor": 95,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "image",
+      "command": "tap",
+      "target": "/page-layout/view/scroll-view/view/view/view[1]/navigator[1]/view[1]/image",
+      "value": null,
+      "path": "pages/home/index",
+      "text": "",
+      "eventData": {
+        "detail": {
+          "x": 96.53124237060547,
+          "y": 421.53125
+        },
+        "changedTouches": [
+          {
+            "clientX": 96.53124237060547,
+            "clientY": 421.53125,
+            "force": 1,
+            "pageX": 96.53124237060547,
+            "pageY": 421.53125,
+            "screenX": 385,
+            "screenY": 365
+          }
+        ],
+        "touches": [
+          {
+            "clientX": 96.53124237060547,
+            "clientY": 421.53125,
+            "force": 1,
+            "pageX": 96.53124237060547,
+            "pageY": 421.53125,
+            "screenX": 385,
+            "screenY": 365
+          }
+        ]
+      },
+      "targetCandidates": [
+        "/page-layout/view/scroll-view/view/view/view[1]/navigator[1]/view[1]/image"
+      ],
+      "timeStamp": 26878,
+      "waitfor": 0,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "view",
+      "command": "touchstart",
+      "target": "/page-layout/view/scroll-view/view/view/view[2]/view[1]/button/view[1]",
+      "value": null,
+      "path": "pages/create/index",
+      "text": "上传图片",
+      "eventData": {
+        "detail": {},
+        "changedTouches": [
+          {
+            "clientX": 171.92184448242188,
+            "clientY": 226.140625,
+            "force": 1,
+            "pageX": 171.92184448242188,
+            "pageY": 226.140625,
+            "screenX": 434,
+            "screenY": 238
+          }
+        ],
+        "touches": [
+          {
+            "clientX": 171.92184448242188,
+            "clientY": 226.140625,
+            "force": 1,
+            "pageX": 171.92184448242188,
+            "pageY": 226.140625,
+            "screenX": 434,
+            "screenY": 238
+          }
+        ]
+      },
+      "targetCandidates": [
+        "/page-layout/view/scroll-view/view/view/view[2]/view[1]/button/view[1]"
+      ],
+      "timeStamp": 29392,
+      "waitfor": 2514,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "view",
+      "command": "touchend",
+      "target": "/page-layout/view/scroll-view/view/view/view[2]/view[1]/button/view[1]",
+      "value": null,
+      "path": "pages/create/index",
+      "text": "上传图片",
+      "eventData": {
+        "detail": {},
+        "changedTouches": [
+          {
+            "clientX": 171.92184448242188,
+            "clientY": 226.140625,
+            "pageX": 171.92184448242188,
+            "pageY": 226.140625,
+            "screenX": 434,
+            "screenY": 238
+          }
+        ],
+        "touches": []
+      },
+      "targetCandidates": [
+        "/page-layout/view/scroll-view/view/view/view[2]/view[1]/button/view[1]"
+      ],
+      "timeStamp": 29471,
+      "waitfor": 79,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "view",
+      "command": "tap",
+      "target": "/page-layout/view/scroll-view/view/view/view[2]/view[1]/button/view[1]",
+      "value": null,
+      "path": "pages/create/index",
+      "text": "上传图片",
+      "eventData": {
+        "detail": {
+          "x": 171.92184448242188,
+          "y": 226.140625
+        },
+        "changedTouches": [
+          {
+            "clientX": 171.92184448242188,
+            "clientY": 226.140625,
+            "force": 1,
+            "pageX": 171.92184448242188,
+            "pageY": 226.140625,
+            "screenX": 434,
+            "screenY": 238
+          }
+        ],
+        "touches": [
+          {
+            "clientX": 171.92184448242188,
+            "clientY": 226.140625,
+            "force": 1,
+            "pageX": 171.92184448242188,
+            "pageY": 226.140625,
+            "screenX": 434,
+            "screenY": 238
+          }
+        ]
+      },
+      "targetCandidates": [
+        "/page-layout/view/scroll-view/view/view/view[2]/view[1]/button/view[1]"
+      ],
+      "timeStamp": 29472,
+      "waitfor": 1,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "button",
+      "command": "touchstart",
+      "target": "button.image-source-picker__option.image-source-picker__option--divider",
+      "value": null,
+      "path": "pages/create/index",
+      "text": "从手机相册选择",
+      "eventData": {
+        "detail": {},
+        "changedTouches": [
+          {
+            "clientX": 202.6875,
+            "clientY": 707.6874389648438,
+            "force": 1,
+            "pageX": 202.6875,
+            "pageY": 707.6874389648438,
+            "screenX": 454,
+            "screenY": 551
+          }
+        ],
+        "touches": [
+          {
+            "clientX": 202.6875,
+            "clientY": 707.6874389648438,
+            "force": 1,
+            "pageX": 202.6875,
+            "pageY": 707.6874389648438,
+            "screenX": 454,
+            "screenY": 551
+          }
+        ]
+      },
+      "targetCandidates": [
+        "button.image-source-picker__option.image-source-picker__option--divider",
+        ".image-source-picker__option.image-source-picker__option--divider",
+        "/view/view/view/button[2]"
+      ],
+      "timeStamp": 31038,
+      "waitfor": 1566,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "button",
+      "command": "touchend",
+      "target": "button.image-source-picker__option.image-source-picker__option--divider",
+      "value": null,
+      "path": "pages/create/index",
+      "text": "从手机相册选择",
+      "eventData": {
+        "detail": {},
+        "changedTouches": [
+          {
+            "clientX": 202.6875,
+            "clientY": 707.6874389648438,
+            "pageX": 202.6875,
+            "pageY": 707.6874389648438,
+            "screenX": 454,
+            "screenY": 551
+          }
+        ],
+        "touches": []
+      },
+      "targetCandidates": [
+        "button.image-source-picker__option.image-source-picker__option--divider",
+        ".image-source-picker__option.image-source-picker__option--divider",
+        "/view/view/view/button[2]"
+      ],
+      "timeStamp": 31110,
+      "waitfor": 72,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "button",
+      "command": "tap",
+      "target": "button.image-source-picker__option.image-source-picker__option--divider",
+      "value": null,
+      "path": "pages/create/index",
+      "text": "从手机相册选择",
+      "eventData": {
+        "detail": {
+          "x": 202.6875,
+          "y": 707.6874389648438
+        },
+        "changedTouches": [
+          {
+            "clientX": 202.6875,
+            "clientY": 707.6874389648438,
+            "force": 1,
+            "pageX": 202.6875,
+            "pageY": 707.6874389648438,
+            "screenX": 454,
+            "screenY": 551
+          }
+        ],
+        "touches": [
+          {
+            "clientX": 202.6875,
+            "clientY": 707.6874389648438,
+            "force": 1,
+            "pageX": 202.6875,
+            "pageY": 707.6874389648438,
+            "screenX": 454,
+            "screenY": 551
+          }
+        ]
+      },
+      "targetCandidates": [
+        "button.image-source-picker__option.image-source-picker__option--divider",
+        ".image-source-picker__option.image-source-picker__option--divider",
+        "/view/view/view/button[2]"
+      ],
+      "timeStamp": 31110,
+      "waitfor": 0,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "timeStamp": 33861,
+      "waitfor": 2751,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "native",
+      "command": "clickCoverView",
+      "text": "同意",
+      "data": {
+        "nodetype": "text",
+        "text": "同意"
+      }
+    },
+    {
+      "timeStamp": 52094,
+      "waitfor": 10000,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "native",
+      "command": "confirmModal",
+      "text": "已知晓"
+    },
+    {
+      "tagName": "scroll-view",
+      "command": "scroll",
+      "target": "/page-layout/view/scroll-view",
+      "path": "pages/create/index",
+      "text": "上传图片\n描述想法\n×\n正在上传图片\n47%\n请稍候，不要关闭页面\n更换图片\n生成方式\n?\n标准模式\n更精致\nAI 风格转换\n标准模式效果\n尺寸\n拼豆图的宽高尺寸\n32×32\n48×48\n64×64\n96×96\n128×128\n颜色数量\n使用的拼豆颜色总数\n16色\n32色\n64色\n96色\ni\n他人肖像请先取得授权；公众人物未经授权请勿上传\n生成拼豆图",
+      "eventData": {
+        "scrollDetail": {
+          "scrollTop": 190,
+          "scrollLeft": 0
+        }
+      },
+      "targetCandidates": [
+        "/page-layout/view/scroll-view"
+      ],
+      "timeStamp": 54337,
+      "waitfor": 2243,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "scroll-view",
+      "command": "scroll",
+      "target": "/page-layout/view/scroll-view",
+      "path": "pages/create/index",
+      "text": "上传图片\n描述想法\n×\n正在确认图片内容是否规范\n马上就好，请稍等一下\n更换图片\n生成方式\n?\n标准模式\n更精致\nAI 风格转换\n标准模式效果\n尺寸\n拼豆图的宽高尺寸\n32×32\n48×48\n64×64\n96×96\n128×128\n颜色数量\n使用的拼豆颜色总数\n16色\n32色\n64色\n96色\ni\n他人肖像请先取得授权；公众人物未经授权请勿上传\n生成拼豆图",
+      "eventData": {
+        "scrollDetail": {
+          "scrollTop": 180,
+          "scrollLeft": 0
+        }
+      },
+      "targetCandidates": [
+        "/page-layout/view/scroll-view"
+      ],
+      "timeStamp": 54852,
+      "waitfor": 515,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "button",
+      "command": "touchstart",
+      "target": "button.button-primary.home__submit.home__submit--standard",
+      "value": null,
+      "path": "pages/create/index",
+      "text": "生成拼豆图",
+      "eventData": {
+        "detail": {},
+        "changedTouches": [
+          {
+            "clientX": 215,
+            "clientY": 695.3749389648438,
+            "force": 1,
+            "pageX": 215,
+            "pageY": 695.3749389648438,
+            "screenX": 462,
+            "screenY": 543
+          }
+        ],
+        "touches": [
+          {
+            "clientX": 215,
+            "clientY": 695.3749389648438,
+            "force": 1,
+            "pageX": 215,
+            "pageY": 695.3749389648438,
+            "screenX": 462,
+            "screenY": 543
+          }
+        ]
+      },
+      "targetCandidates": [
+        "button.button-primary.home__submit.home__submit--standard",
+        ".button-primary.home__submit.home__submit--standard",
+        "/page-layout/view/scroll-view/view/view/view[2]/button"
+      ],
+      "timeStamp": 57021,
+      "waitfor": 2169,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "button",
+      "command": "touchend",
+      "target": "button.button-primary.home__submit.home__submit--standard",
+      "value": null,
+      "path": "pages/create/index",
+      "text": "生成拼豆图",
+      "eventData": {
+        "detail": {},
+        "changedTouches": [
+          {
+            "clientX": 215,
+            "clientY": 695.3749389648438,
+            "pageX": 215,
+            "pageY": 695.3749389648438,
+            "screenX": 462,
+            "screenY": 543
+          }
+        ],
+        "touches": []
+      },
+      "targetCandidates": [
+        "button.button-primary.home__submit.home__submit--standard",
+        ".button-primary.home__submit.home__submit--standard",
+        "/page-layout/view/scroll-view/view/view/view[2]/button"
+      ],
+      "timeStamp": 57102,
+      "waitfor": 81,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "button",
+      "command": "tap",
+      "target": "button.button-primary.home__submit.home__submit--standard",
+      "value": null,
+      "path": "pages/create/index",
+      "text": "生成拼豆图",
+      "eventData": {
+        "detail": {
+          "x": 215,
+          "y": 695.3749389648438
+        },
+        "changedTouches": [
+          {
+            "clientX": 215,
+            "clientY": 695.3749389648438,
+            "force": 1,
+            "pageX": 215,
+            "pageY": 695.3749389648438,
+            "screenX": 462,
+            "screenY": 543
+          }
+        ],
+        "touches": [
+          {
+            "clientX": 215,
+            "clientY": 695.3749389648438,
+            "force": 1,
+            "pageX": 215,
+            "pageY": 695.3749389648438,
+            "screenX": 462,
+            "screenY": 543
+          }
+        ]
+      },
+      "targetCandidates": [
+        "button.button-primary.home__submit.home__submit--standard",
+        ".button-primary.home__submit.home__submit--standard",
+        "/page-layout/view/scroll-view/view/view/view[2]/button"
+      ],
+      "timeStamp": 57102,
+      "waitfor": 0,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "button",
+      "command": "touchstart",
+      "target": "button.button-primary.editor-panel__action",
+      "value": null,
+      "path": "packages/editor/index",
+      "text": "保存作品",
+      "eventData": {
+        "detail": {},
+        "changedTouches": [
+          {
+            "clientX": 288.84375,
+            "clientY": 769.21875,
+            "force": 1,
+            "pageX": 288.84375,
+            "pageY": 769.21875,
+            "screenX": 510,
+            "screenY": 591
+          }
+        ],
+        "touches": [
+          {
+            "clientX": 288.84375,
+            "clientY": 769.21875,
+            "force": 1,
+            "pageX": 288.84375,
+            "pageY": 769.21875,
+            "screenX": 510,
+            "screenY": 591
+          }
+        ]
+      },
+      "targetCandidates": [
+        "button.button-primary.editor-panel__action",
+        ".button-primary.editor-panel__action",
+        "/view/view[1]/view/editor-control-panel/view/view[5]/button[2]"
+      ],
+      "timeStamp": 59967,
+      "waitfor": 2865,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "button",
+      "command": "touchend",
+      "target": "button.button-primary.editor-panel__action",
+      "value": null,
+      "path": "packages/editor/index",
+      "text": "保存作品",
+      "eventData": {
+        "detail": {},
+        "changedTouches": [
+          {
+            "clientX": 288.84375,
+            "clientY": 769.21875,
+            "pageX": 288.84375,
+            "pageY": 769.21875,
+            "screenX": 510,
+            "screenY": 591
+          }
+        ],
+        "touches": []
+      },
+      "targetCandidates": [
+        "button.button-primary.editor-panel__action",
+        ".button-primary.editor-panel__action",
+        "/view/view[1]/view/editor-control-panel/view/view[5]/button[2]"
+      ],
+      "timeStamp": 60031,
+      "waitfor": 64,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "button",
+      "command": "tap",
+      "target": "button.button-primary.editor-panel__action",
+      "value": null,
+      "path": "packages/editor/index",
+      "text": "保存作品",
+      "eventData": {
+        "detail": {
+          "x": 288.84375,
+          "y": 769.21875
+        },
+        "changedTouches": [
+          {
+            "clientX": 288.84375,
+            "clientY": 769.21875,
+            "force": 1,
+            "pageX": 288.84375,
+            "pageY": 769.21875,
+            "screenX": 510,
+            "screenY": 591
+          }
+        ],
+        "touches": [
+          {
+            "clientX": 288.84375,
+            "clientY": 769.21875,
+            "force": 1,
+            "pageX": 288.84375,
+            "pageY": 769.21875,
+            "screenX": 510,
+            "screenY": 591
+          }
+        ]
+      },
+      "targetCandidates": [
+        "button.button-primary.editor-panel__action",
+        ".button-primary.editor-panel__action",
+        "/view/view[1]/view/editor-control-panel/view/view[5]/button[2]"
+      ],
+      "timeStamp": 60031,
+      "waitfor": 0,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "scroll-view",
+      "command": "scroll",
+      "target": "scroll-view.result-scroll",
+      "path": "packages/result/index",
+      "text": "绘图区域\n绘图区域\n绘图区域\n绘图区域\n绘图区域\n绘图区域\n未命名作品\n64×64 · 32色\n共 4096 颗\n创建于 2026-10-19 11:06\n成品图\n材料清单\n施工图\n色板参考\n成品效果图\n高清展示拼豆成品效果，适合预览和分享\nPNG 格式 · 高清图\n下载成品图\n今日剩余免费下载次数\n9 次\n购买 AI 生成次数",
+      "eventData": {
+        "scrollDetail": {
+          "scrollTop": 116,
+          "scrollLeft": 0
+        }
+      },
+      "targetCandidates": [
+        "scroll-view.result-scroll",
+        ".result-scroll",
+        "/view/scroll-view"
+      ],
+      "timeStamp": 63479,
+      "waitfor": 3448,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "scroll-view",
+      "command": "scroll",
+      "target": "scroll-view.result-scroll",
+      "path": "packages/result/index",
+      "text": "绘图区域\n绘图区域\n绘图区域\n绘图区域\n绘图区域\n绘图区域\n未命名作品\n64×64 · 32色\n共 4096 颗\n创建于 2026-10-19 11:06\n成品图\n材料清单\n施工图\n色板参考\n成品效果图\n高清展示拼豆成品效果，适合预览和分享\nPNG 格式 · 高清图\n下载成品图\n今日剩余免费下载次数\n9 次\n购买 AI 生成次数",
+      "eventData": {
+        "scrollDetail": {
+          "scrollTop": 0,
+          "scrollLeft": 0
+        }
+      },
+      "targetCandidates": [
+        "scroll-view.result-scroll",
+        ".result-scroll",
+        "/view/scroll-view"
+      ],
+      "timeStamp": 64574,
+      "waitfor": 1095,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "view",
+      "command": "touchstart",
+      "target": "/view/scroll-view/view[1]/view[2]/view[2]",
+      "value": null,
+      "path": "packages/result/index",
+      "text": "材料清单",
+      "eventData": {
+        "detail": {},
+        "changedTouches": [
+          {
+            "clientX": 156.53121948242188,
+            "clientY": 252.296875,
+            "force": 1,
+            "pageX": 156.53121948242188,
+            "pageY": 252.296875,
+            "screenX": 424,
+            "screenY": 255
+          }
+        ],
+        "touches": [
+          {
+            "clientX": 156.53121948242188,
+            "clientY": 252.296875,
+            "force": 1,
+            "pageX": 156.53121948242188,
+            "pageY": 252.296875,
+            "screenX": 424,
+            "screenY": 255
+          }
+        ]
+      },
+      "targetCandidates": [
+        "/view/scroll-view/view[1]/view[2]/view[2]"
+      ],
+      "timeStamp": 65230,
+      "waitfor": 656,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "view",
+      "command": "touchend",
+      "target": "/view/scroll-view/view[1]/view[2]/view[2]",
+      "value": null,
+      "path": "packages/result/index",
+      "text": "材料清单",
+      "eventData": {
+        "detail": {},
+        "changedTouches": [
+          {
+            "clientX": 156.53121948242188,
+            "clientY": 252.296875,
+            "pageX": 156.53121948242188,
+            "pageY": 252.296875,
+            "screenX": 424,
+            "screenY": 255
+          }
+        ],
+        "touches": []
+      },
+      "targetCandidates": [
+        "/view/scroll-view/view[1]/view[2]/view[2]"
+      ],
+      "timeStamp": 65309,
+      "waitfor": 79,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "view",
+      "command": "tap",
+      "target": "/view/scroll-view/view[1]/view[2]/view[2]",
+      "value": null,
+      "path": "packages/result/index",
+      "text": "材料清单",
+      "eventData": {
+        "detail": {
+          "x": 156.53121948242188,
+          "y": 252.296875
+        },
+        "changedTouches": [
+          {
+            "clientX": 156.53121948242188,
+            "clientY": 252.296875,
+            "force": 1,
+            "pageX": 156.53121948242188,
+            "pageY": 252.296875,
+            "screenX": 424,
+            "screenY": 255
+          }
+        ],
+        "touches": [
+          {
+            "clientX": 156.53121948242188,
+            "clientY": 252.296875,
+            "force": 1,
+            "pageX": 156.53121948242188,
+            "pageY": 252.296875,
+            "screenX": 424,
+            "screenY": 255
+          }
+        ]
+      },
+      "targetCandidates": [
+        "/view/scroll-view/view[1]/view[2]/view[2]"
+      ],
+      "timeStamp": 65314,
+      "waitfor": 5,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "view",
+      "command": "touchstart",
+      "target": "/view/scroll-view/view[1]/view[2]/view[3]",
+      "value": null,
+      "path": "packages/result/index",
+      "text": "施工图",
+      "eventData": {
+        "detail": {},
+        "changedTouches": [
+          {
+            "clientX": 245.765625,
+            "clientY": 252.296875,
+            "force": 1,
+            "pageX": 245.765625,
+            "pageY": 252.296875,
+            "screenX": 482,
+            "screenY": 255
+          }
+        ],
+        "touches": [
+          {
+            "clientX": 245.765625,
+            "clientY": 252.296875,
+            "force": 1,
+            "pageX": 245.765625,
+            "pageY": 252.296875,
+            "screenX": 482,
+            "screenY": 255
+          }
+        ]
+      },
+      "targetCandidates": [
+        "/view/scroll-view/view[1]/view[2]/view[3]"
+      ],
+      "timeStamp": 66013,
+      "waitfor": 699,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "view",
+      "command": "touchend",
+      "target": "/view/scroll-view/view[1]/view[2]/view[3]",
+      "value": null,
+      "path": "packages/result/index",
+      "text": "施工图",
+      "eventData": {
+        "detail": {},
+        "changedTouches": [
+          {
+            "clientX": 247.30767822265625,
+            "clientY": 252.30770874023438,
+            "pageX": 247.30767822265625,
+            "pageY": 252.30770874023438,
+            "screenX": 483,
+            "screenY": 255
+          }
+        ],
+        "touches": []
+      },
+      "targetCandidates": [
+        "/view/scroll-view/view[1]/view[2]/view[3]"
+      ],
+      "timeStamp": 66071,
+      "waitfor": 58,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "view",
+      "command": "tap",
+      "target": "/view/scroll-view/view[1]/view[2]/view[3]",
+      "value": null,
+      "path": "packages/result/index",
+      "text": "施工图",
+      "eventData": {
+        "detail": {
+          "x": 247.30767822265625,
+          "y": 252.30770874023438
+        },
+        "changedTouches": [
+          {
+            "clientX": 245.765625,
+            "clientY": 252.296875,
+            "force": 1,
+            "pageX": 245.765625,
+            "pageY": 252.296875,
+            "screenX": 482,
+            "screenY": 255
+          }
+        ],
+        "touches": [
+          {
+            "clientX": 245.765625,
+            "clientY": 252.296875,
+            "force": 1,
+            "pageX": 245.765625,
+            "pageY": 252.296875,
+            "screenX": 482,
+            "screenY": 255
+          }
+        ]
+      },
+      "targetCandidates": [
+        "/view/scroll-view/view[1]/view[2]/view[3]"
+      ],
+      "timeStamp": 66072,
+      "waitfor": 1,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "view",
+      "command": "touchstart",
+      "target": "/view/scroll-view/view[1]/view[2]/view[4]",
+      "value": null,
+      "path": "packages/result/index",
+      "text": "色板参考",
+      "eventData": {
+        "detail": {},
+        "changedTouches": [
+          {
+            "clientX": 322.6875,
+            "clientY": 256.921875,
+            "force": 1,
+            "pageX": 322.6875,
+            "pageY": 256.921875,
+            "screenX": 532,
+            "screenY": 258
+          }
+        ],
+        "touches": [
+          {
+            "clientX": 322.6875,
+            "clientY": 256.921875,
+            "force": 1,
+            "pageX": 322.6875,
+            "pageY": 256.921875,
+            "screenX": 532,
+            "screenY": 258
+          }
+        ]
+      },
+      "targetCandidates": [
+        "/view/scroll-view/view[1]/view[2]/view[4]"
+      ],
+      "timeStamp": 67438,
+      "waitfor": 1366,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "view",
+      "command": "touchend",
+      "target": "/view/scroll-view/view[1]/view[2]/view[4]",
+      "value": null,
+      "path": "packages/result/index",
+      "text": "色板参考",
+      "eventData": {
+        "detail": {},
+        "changedTouches": [
+          {
+            "clientX": 322.6875,
+            "clientY": 256.921875,
+            "pageX": 322.6875,
+            "pageY": 256.921875,
+            "screenX": 532,
+            "screenY": 258
+          }
+        ],
+        "touches": []
+      },
+      "targetCandidates": [
+        "/view/scroll-view/view[1]/view[2]/view[4]"
+      ],
+      "timeStamp": 67518,
+      "waitfor": 80,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "view",
+      "command": "tap",
+      "target": "/view/scroll-view/view[1]/view[2]/view[4]",
+      "value": null,
+      "path": "packages/result/index",
+      "text": "色板参考",
+      "eventData": {
+        "detail": {
+          "x": 322.6875,
+          "y": 256.921875
+        },
+        "changedTouches": [
+          {
+            "clientX": 322.6875,
+            "clientY": 256.921875,
+            "force": 1,
+            "pageX": 322.6875,
+            "pageY": 256.921875,
+            "screenX": 532,
+            "screenY": 258
+          }
+        ],
+        "touches": [
+          {
+            "clientX": 322.6875,
+            "clientY": 256.921875,
+            "force": 1,
+            "pageX": 322.6875,
+            "pageY": 256.921875,
+            "screenX": 532,
+            "screenY": 258
+          }
+        ]
+      },
+      "targetCandidates": [
+        "/view/scroll-view/view[1]/view[2]/view[4]"
+      ],
+      "timeStamp": 67518,
+      "waitfor": 0,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "text",
+      "command": "touchstart",
+      "target": "/view/main-tab-bar/view/view[3]/text",
+      "value": null,
+      "childName": "main",
+      "path": "packages/result/index",
+      "text": "我的",
+      "eventData": {
+        "detail": {},
+        "changedTouches": [
+          {
+            "clientX": 322.6875,
+            "clientY": 781.53125,
+            "force": 1,
+            "pageX": 322.6875,
+            "pageY": 781.53125,
+            "screenX": 532,
+            "screenY": 599
+          }
+        ],
+        "touches": [
+          {
+            "clientX": 322.6875,
+            "clientY": 781.53125,
+            "force": 1,
+            "pageX": 322.6875,
+            "pageY": 781.53125,
+            "screenX": 532,
+            "screenY": 599
+          }
+        ]
+      },
+      "targetCandidates": [
+        "/view/main-tab-bar/view/view[3]/text"
+      ],
+      "timeStamp": 74989,
+      "waitfor": 7471,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "text",
+      "command": "touchend",
+      "target": "/view/main-tab-bar/view/view[3]/text",
+      "value": null,
+      "childName": "main",
+      "path": "packages/result/index",
+      "text": "我的",
+      "eventData": {
+        "detail": {},
+        "changedTouches": [
+          {
+            "clientX": 322.6875,
+            "clientY": 781.53125,
+            "pageX": 322.6875,
+            "pageY": 781.53125,
+            "screenX": 532,
+            "screenY": 599
+          }
+        ],
+        "touches": []
+      },
+      "targetCandidates": [
+        "/view/main-tab-bar/view/view[3]/text"
+      ],
+      "timeStamp": 75078,
+      "waitfor": 89,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "text",
+      "command": "tap",
+      "target": "/view/main-tab-bar/view/view[3]/text",
+      "value": null,
+      "childName": "main",
+      "path": "packages/result/index",
+      "text": "我的",
+      "eventData": {
+        "detail": {
+          "x": 322.6875,
+          "y": 781.53125
+        },
+        "changedTouches": [
+          {
+            "clientX": 322.6875,
+            "clientY": 781.53125,
+            "force": 1,
+            "pageX": 322.6875,
+            "pageY": 781.53125,
+            "screenX": 532,
+            "screenY": 599
+          }
+        ],
+        "touches": [
+          {
+            "clientX": 322.6875,
+            "clientY": 781.53125,
+            "force": 1,
+            "pageX": 322.6875,
+            "pageY": 781.53125,
+            "screenX": 532,
+            "screenY": 599
+          }
+        ]
+      },
+      "targetCandidates": [
+        "/view/main-tab-bar/view/view[3]/text"
+      ],
+      "timeStamp": 75079,
+      "waitfor": 1,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "view",
+      "command": "touchstart",
+      "target": "view.login-sheet__checkbox",
+      "value": null,
+      "path": "pages/profile/index",
+      "text": "",
+      "eventData": {
+        "detail": {},
+        "changedTouches": [
+          {
+            "clientX": 61.140625,
+            "clientY": 496.921875,
+            "force": 1,
+            "pageX": 61.140625,
+            "pageY": 496.921875,
+            "screenX": 362,
+            "screenY": 414
+          }
+        ],
+        "touches": [
+          {
+            "clientX": 61.140625,
+            "clientY": 496.921875,
+            "force": 1,
+            "pageX": 61.140625,
+            "pageY": 496.921875,
+            "screenX": 362,
+            "screenY": 414
+          }
+        ]
+      },
+      "targetCandidates": [
+        "view.login-sheet__checkbox",
+        ".login-sheet__checkbox",
+        "/page-layout/view/scroll-view/view/view/view/view[2]/view/view"
+      ],
+      "timeStamp": 78305,
+      "waitfor": 3226,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "view",
+      "command": "touchend",
+      "target": "view.login-sheet__checkbox",
+      "value": null,
+      "path": "pages/profile/index",
+      "text": "",
+      "eventData": {
+        "detail": {},
+        "changedTouches": [
+          {
+            "clientX": 61.140625,
+            "clientY": 496.921875,
+            "pageX": 61.140625,
+            "pageY": 496.921875,
+            "screenX": 362,
+            "screenY": 414
+          }
+        ],
+        "touches": []
+      },
+      "targetCandidates": [
+        "view.login-sheet__checkbox",
+        ".login-sheet__checkbox",
+        "/page-layout/view/scroll-view/view/view/view/view[2]/view/view"
+      ],
+      "timeStamp": 78367,
+      "waitfor": 62,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "view",
+      "command": "tap",
+      "target": "view.login-sheet__checkbox",
+      "value": null,
+      "path": "pages/profile/index",
+      "text": "",
+      "eventData": {
+        "detail": {
+          "x": 61.140625,
+          "y": 496.921875
+        },
+        "changedTouches": [
+          {
+            "clientX": 61.140625,
+            "clientY": 496.921875,
+            "force": 1,
+            "pageX": 61.140625,
+            "pageY": 496.921875,
+            "screenX": 362,
+            "screenY": 414
+          }
+        ],
+        "touches": [
+          {
+            "clientX": 61.140625,
+            "clientY": 496.921875,
+            "force": 1,
+            "pageX": 61.140625,
+            "pageY": 496.921875,
+            "screenX": 362,
+            "screenY": 414
+          }
+        ]
+      },
+      "targetCandidates": [
+        "view.login-sheet__checkbox",
+        ".login-sheet__checkbox",
+        "/page-layout/view/scroll-view/view/view/view/view[2]/view/view"
+      ],
+      "timeStamp": 78367,
+      "waitfor": 0,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "image",
+      "command": "touchstart",
+      "target": "image.login-sheet__wechat",
+      "value": null,
+      "path": "pages/profile/index",
+      "text": "",
+      "eventData": {
+        "detail": {},
+        "changedTouches": [
+          {
+            "clientX": 162.6875,
+            "clientY": 552.296875,
+            "force": 1,
+            "pageX": 162.6875,
+            "pageY": 552.296875,
+            "screenX": 428,
+            "screenY": 450
+          }
+        ],
+        "touches": [
+          {
+            "clientX": 162.6875,
+            "clientY": 552.296875,
+            "force": 1,
+            "pageX": 162.6875,
+            "pageY": 552.296875,
+            "screenX": 428,
+            "screenY": 450
+          }
+        ]
+      },
+      "targetCandidates": [
+        "image.login-sheet__wechat",
+        ".login-sheet__wechat",
+        "/page-layout/view/scroll-view/view/view/view/button/image"
+      ],
+      "timeStamp": 78805,
+      "waitfor": 438,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "image",
+      "command": "touchend",
+      "target": "image.login-sheet__wechat",
+      "value": null,
+      "path": "pages/profile/index",
+      "text": "",
+      "eventData": {
+        "detail": {},
+        "changedTouches": [
+          {
+            "clientX": 162.6875,
+            "clientY": 552.296875,
+            "pageX": 162.6875,
+            "pageY": 552.296875,
+            "screenX": 428,
+            "screenY": 450
+          }
+        ],
+        "touches": []
+      },
+      "targetCandidates": [
+        "image.login-sheet__wechat",
+        ".login-sheet__wechat",
+        "/page-layout/view/scroll-view/view/view/view/button/image"
+      ],
+      "timeStamp": 78886,
+      "waitfor": 81,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "image",
+      "command": "tap",
+      "target": "image.login-sheet__wechat",
+      "value": null,
+      "path": "pages/profile/index",
+      "text": "",
+      "eventData": {
+        "detail": {
+          "x": 162.6875,
+          "y": 552.296875
+        },
+        "changedTouches": [
+          {
+            "clientX": 162.6875,
+            "clientY": 552.296875,
+            "force": 1,
+            "pageX": 162.6875,
+            "pageY": 552.296875,
+            "screenX": 428,
+            "screenY": 450
+          }
+        ],
+        "touches": [
+          {
+            "clientX": 162.6875,
+            "clientY": 552.296875,
+            "force": 1,
+            "pageX": 162.6875,
+            "pageY": 552.296875,
+            "screenX": 428,
+            "screenY": 450
+          }
+        ]
+      },
+      "targetCandidates": [
+        "image.login-sheet__wechat",
+        ".login-sheet__wechat",
+        "/page-layout/view/scroll-view/view/view/view/button/image"
+      ],
+      "timeStamp": 78887,
+      "waitfor": 1,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "view",
+      "command": "touchstart",
+      "target": "view.order-entry__title",
+      "value": null,
+      "path": "pages/profile/index",
+      "text": "我的订单",
+      "eventData": {
+        "detail": {},
+        "changedTouches": [
+          {
+            "clientX": 138.0625,
+            "clientY": 435.375,
+            "force": 1,
+            "pageX": 138.0625,
+            "pageY": 435.375,
+            "screenX": 412,
+            "screenY": 374
+          }
+        ],
+        "touches": [
+          {
+            "clientX": 138.0625,
+            "clientY": 435.375,
+            "force": 1,
+            "pageX": 138.0625,
+            "pageY": 435.375,
+            "screenX": 412,
+            "screenY": 374
+          }
+        ]
+      },
+      "targetCandidates": [
+        "view.order-entry__title",
+        ".order-entry__title",
+        "/page-layout/view/scroll-view/view/view/view[3]/view/view[1]"
+      ],
+      "timeStamp": 88461,
+      "waitfor": 9574,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "view",
+      "command": "touchend",
+      "target": "view.order-entry__title",
+      "value": null,
+      "path": "pages/profile/index",
+      "text": "我的订单",
+      "eventData": {
+        "detail": {},
+        "changedTouches": [
+          {
+            "clientX": 138.0625,
+            "clientY": 435.375,
+            "pageX": 138.0625,
+            "pageY": 435.375,
+            "screenX": 412,
+            "screenY": 374
+          }
+        ],
+        "touches": []
+      },
+      "targetCandidates": [
+        "view.order-entry__title",
+        ".order-entry__title",
+        "/page-layout/view/scroll-view/view/view/view[3]/view/view[1]"
+      ],
+      "timeStamp": 88541,
+      "waitfor": 80,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "view",
+      "command": "tap",
+      "target": "view.order-entry__title",
+      "value": null,
+      "path": "pages/profile/index",
+      "text": "我的订单",
+      "eventData": {
+        "detail": {
+          "x": 138.0625,
+          "y": 435.375
+        },
+        "changedTouches": [
+          {
+            "clientX": 138.0625,
+            "clientY": 435.375,
+            "force": 1,
+            "pageX": 138.0625,
+            "pageY": 435.375,
+            "screenX": 412,
+            "screenY": 374
+          }
+        ],
+        "touches": [
+          {
+            "clientX": 138.0625,
+            "clientY": 435.375,
+            "force": 1,
+            "pageX": 138.0625,
+            "pageY": 435.375,
+            "screenX": 412,
+            "screenY": 374
+          }
+        ]
+      },
+      "targetCandidates": [
+        "view.order-entry__title",
+        ".order-entry__title",
+        "/page-layout/view/scroll-view/view/view/view[3]/view/view[1]"
+      ],
+      "timeStamp": 88541,
+      "waitfor": 0,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "view",
+      "command": "touchstart",
+      "target": "/page-layout/view/scroll-view/view/view/view[1]/view[2]",
+      "value": null,
+      "path": "packages/payment/orders/index",
+      "text": "待支付",
+      "eventData": {
+        "detail": {},
+        "changedTouches": [
+          {
+            "clientX": 162.6875,
+            "clientY": 120,
+            "force": 1,
+            "pageX": 162.6875,
+            "pageY": 120,
+            "screenX": 428,
+            "screenY": 169
+          }
+        ],
+        "touches": [
+          {
+            "clientX": 162.6875,
+            "clientY": 120,
+            "force": 1,
+            "pageX": 162.6875,
+            "pageY": 120,
+            "screenX": 428,
+            "screenY": 169
+          }
+        ]
+      },
+      "targetCandidates": [
+        "/page-layout/view/scroll-view/view/view/view[1]/view[2]"
+      ],
+      "timeStamp": 91032,
+      "waitfor": 2491,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "view",
+      "command": "touchend",
+      "target": "/page-layout/view/scroll-view/view/view/view[1]/view[2]",
+      "value": null,
+      "path": "packages/payment/orders/index",
+      "text": "待支付",
+      "eventData": {
+        "detail": {},
+        "changedTouches": [
+          {
+            "clientX": 162.6875,
+            "clientY": 120,
+            "pageX": 162.6875,
+            "pageY": 120,
+            "screenX": 428,
+            "screenY": 169
+          }
+        ],
+        "touches": []
+      },
+      "targetCandidates": [
+        "/page-layout/view/scroll-view/view/view/view[1]/view[2]"
+      ],
+      "timeStamp": 91103,
+      "waitfor": 71,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "view",
+      "command": "tap",
+      "target": "/page-layout/view/scroll-view/view/view/view[1]/view[2]",
+      "value": null,
+      "path": "packages/payment/orders/index",
+      "text": "待支付",
+      "eventData": {
+        "detail": {
+          "x": 162.6875,
+          "y": 120
+        },
+        "changedTouches": [
+          {
+            "clientX": 162.6875,
+            "clientY": 120,
+            "force": 1,
+            "pageX": 162.6875,
+            "pageY": 120,
+            "screenX": 428,
+            "screenY": 169
+          }
+        ],
+        "touches": [
+          {
+            "clientX": 162.6875,
+            "clientY": 120,
+            "force": 1,
+            "pageX": 162.6875,
+            "pageY": 120,
+            "screenX": 428,
+            "screenY": 169
+          }
+        ]
+      },
+      "targetCandidates": [
+        "/page-layout/view/scroll-view/view/view/view[1]/view[2]"
+      ],
+      "timeStamp": 91103,
+      "waitfor": 0,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "view",
+      "command": "touchstart",
+      "target": "/page-layout/view/scroll-view/view/view/view[1]/view[3]",
+      "value": null,
+      "path": "packages/payment/orders/index",
+      "text": "已支付",
+      "eventData": {
+        "detail": {},
+        "changedTouches": [
+          {
+            "clientX": 244.21875,
+            "clientY": 116.921875,
+            "force": 1,
+            "pageX": 244.21875,
+            "pageY": 116.921875,
+            "screenX": 481,
+            "screenY": 167
+          }
+        ],
+        "touches": [
+          {
+            "clientX": 244.21875,
+            "clientY": 116.921875,
+            "force": 1,
+            "pageX": 244.21875,
+            "pageY": 116.921875,
+            "screenX": 481,
+            "screenY": 167
+          }
+        ]
+      },
+      "targetCandidates": [
+        "/page-layout/view/scroll-view/view/view/view[1]/view[3]"
+      ],
+      "timeStamp": 91789,
+      "waitfor": 686,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "view",
+      "command": "touchend",
+      "target": "/page-layout/view/scroll-view/view/view/view[1]/view[3]",
+      "value": null,
+      "path": "packages/payment/orders/index",
+      "text": "已支付",
+      "eventData": {
+        "detail": {},
+        "changedTouches": [
+          {
+            "clientX": 244.21875,
+            "clientY": 116.921875,
+            "pageX": 244.21875,
+            "pageY": 116.921875,
+            "screenX": 481,
+            "screenY": 167
+          }
+        ],
+        "touches": []
+      },
+      "targetCandidates": [
+        "/page-layout/view/scroll-view/view/view/view[1]/view[3]"
+      ],
+      "timeStamp": 91861,
+      "waitfor": 72,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "view",
+      "command": "tap",
+      "target": "/page-layout/view/scroll-view/view/view/view[1]/view[3]",
+      "value": null,
+      "path": "packages/payment/orders/index",
+      "text": "已支付",
+      "eventData": {
+        "detail": {
+          "x": 244.21875,
+          "y": 116.921875
+        },
+        "changedTouches": [
+          {
+            "clientX": 244.21875,
+            "clientY": 116.921875,
+            "force": 1,
+            "pageX": 244.21875,
+            "pageY": 116.921875,
+            "screenX": 481,
+            "screenY": 167
+          }
+        ],
+        "touches": [
+          {
+            "clientX": 244.21875,
+            "clientY": 116.921875,
+            "force": 1,
+            "pageX": 244.21875,
+            "pageY": 116.921875,
+            "screenX": 481,
+            "screenY": 167
+          }
+        ]
+      },
+      "targetCandidates": [
+        "/page-layout/view/scroll-view/view/view/view[1]/view[3]"
+      ],
+      "timeStamp": 91861,
+      "waitfor": 0,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "view",
+      "command": "touchstart",
+      "target": "/page-layout/view/scroll-view/view/view/view[1]/view[4]",
+      "value": null,
+      "path": "packages/payment/orders/index",
+      "text": "已关闭",
+      "eventData": {
+        "detail": {},
+        "changedTouches": [
+          {
+            "clientX": 321.1405944824219,
+            "clientY": 115.375,
+            "force": 1,
+            "pageX": 321.1405944824219,
+            "pageY": 115.375,
+            "screenX": 531,
+            "screenY": 166
+          }
+        ],
+        "touches": [
+          {
+            "clientX": 321.1405944824219,
+            "clientY": 115.375,
+            "force": 1,
+            "pageX": 321.1405944824219,
+            "pageY": 115.375,
+            "screenX": 531,
+            "screenY": 166
+          }
+        ]
+      },
+      "targetCandidates": [
+        "/page-layout/view/scroll-view/view/view/view[1]/view[4]"
+      ],
+      "timeStamp": 92389,
+      "waitfor": 528,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "view",
+      "command": "touchend",
+      "target": "/page-layout/view/scroll-view/view/view/view[1]/view[4]",
+      "value": null,
+      "path": "packages/payment/orders/index",
+      "text": "已关闭",
+      "eventData": {
+        "detail": {},
+        "changedTouches": [
+          {
+            "clientX": 321.1405944824219,
+            "clientY": 115.375,
+            "pageX": 321.1405944824219,
+            "pageY": 115.375,
+            "screenX": 531,
+            "screenY": 166
+          }
+        ],
+        "touches": []
+      },
+      "targetCandidates": [
+        "/page-layout/view/scroll-view/view/view/view[1]/view[4]"
+      ],
+      "timeStamp": 92446,
+      "waitfor": 57,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "view",
+      "command": "tap",
+      "target": "/page-layout/view/scroll-view/view/view/view[1]/view[4]",
+      "value": null,
+      "path": "packages/payment/orders/index",
+      "text": "已关闭",
+      "eventData": {
+        "detail": {
+          "x": 321.1405944824219,
+          "y": 115.375
+        },
+        "changedTouches": [
+          {
+            "clientX": 321.1405944824219,
+            "clientY": 115.375,
+            "force": 1,
+            "pageX": 321.1405944824219,
+            "pageY": 115.375,
+            "screenX": 531,
+            "screenY": 166
+          }
+        ],
+        "touches": [
+          {
+            "clientX": 321.1405944824219,
+            "clientY": 115.375,
+            "force": 1,
+            "pageX": 321.1405944824219,
+            "pageY": 115.375,
+            "screenX": 531,
+            "screenY": 166
+          }
+        ]
+      },
+      "targetCandidates": [
+        "/page-layout/view/scroll-view/view/view/view[1]/view[4]"
+      ],
+      "timeStamp": 92446,
+      "waitfor": 0,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "view",
+      "command": "touchstart",
+      "target": "/page-layout/view/scroll-view/view/view/view[1]/view[2]",
+      "value": null,
+      "path": "packages/payment/orders/index",
+      "text": "待支付",
+      "eventData": {
+        "detail": {},
+        "changedTouches": [
+          {
+            "clientX": 147.296875,
+            "clientY": 106.14060974121094,
+            "force": 1,
+            "pageX": 147.296875,
+            "pageY": 106.14060974121094,
+            "screenX": 418,
+            "screenY": 160
+          }
+        ],
+        "touches": [
+          {
+            "clientX": 147.296875,
+            "clientY": 106.14060974121094,
+            "force": 1,
+            "pageX": 147.296875,
+            "pageY": 106.14060974121094,
+            "screenX": 418,
+            "screenY": 160
+          }
+        ]
+      },
+      "targetCandidates": [
+        "/page-layout/view/scroll-view/view/view/view[1]/view[2]"
+      ],
+      "timeStamp": 93029,
+      "waitfor": 583,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "view",
+      "command": "touchend",
+      "target": "/page-layout/view/scroll-view/view/view/view[1]/view[2]",
+      "value": null,
+      "path": "packages/payment/orders/index",
+      "text": "待支付",
+      "eventData": {
+        "detail": {},
+        "changedTouches": [
+          {
+            "clientX": 147.296875,
+            "clientY": 106.14060974121094,
+            "pageX": 147.296875,
+            "pageY": 106.14060974121094,
+            "screenX": 418,
+            "screenY": 160
+          }
+        ],
+        "touches": []
+      },
+      "targetCandidates": [
+        "/page-layout/view/scroll-view/view/view/view[1]/view[2]"
+      ],
+      "timeStamp": 93077,
+      "waitfor": 48,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "view",
+      "command": "tap",
+      "target": "/page-layout/view/scroll-view/view/view/view[1]/view[2]",
+      "value": null,
+      "path": "packages/payment/orders/index",
+      "text": "待支付",
+      "eventData": {
+        "detail": {
+          "x": 147.296875,
+          "y": 106.14060974121094
+        },
+        "changedTouches": [
+          {
+            "clientX": 147.296875,
+            "clientY": 106.14060974121094,
+            "force": 1,
+            "pageX": 147.296875,
+            "pageY": 106.14060974121094,
+            "screenX": 418,
+            "screenY": 160
+          }
+        ],
+        "touches": [
+          {
+            "clientX": 147.296875,
+            "clientY": 106.14060974121094,
+            "force": 1,
+            "pageX": 147.296875,
+            "pageY": 106.14060974121094,
+            "screenX": 418,
+            "screenY": 160
+          }
+        ]
+      },
+      "targetCandidates": [
+        "/page-layout/view/scroll-view/view/view/view[1]/view[2]"
+      ],
+      "timeStamp": 93077,
+      "waitfor": 0,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "view",
+      "command": "touchstart",
+      "target": "/page-layout/view/scroll-view/view/view/view[1]/view[1]",
+      "value": null,
+      "path": "packages/payment/orders/index",
+      "text": "全部",
+      "eventData": {
+        "detail": {},
+        "changedTouches": [
+          {
+            "clientX": 67.29686737060547,
+            "clientY": 101.53123474121094,
+            "force": 1,
+            "pageX": 67.29686737060547,
+            "pageY": 101.53123474121094,
+            "screenX": 366,
+            "screenY": 157
+          }
+        ],
+        "touches": [
+          {
+            "clientX": 67.29686737060547,
+            "clientY": 101.53123474121094,
+            "force": 1,
+            "pageX": 67.29686737060547,
+            "pageY": 101.53123474121094,
+            "screenX": 366,
+            "screenY": 157
+          }
+        ]
+      },
+      "targetCandidates": [
+        "/page-layout/view/scroll-view/view/view/view[1]/view[1]"
+      ],
+      "timeStamp": 93421,
+      "waitfor": 344,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "view",
+      "command": "touchend",
+      "target": "/page-layout/view/scroll-view/view/view/view[1]/view[1]",
+      "value": null,
+      "path": "packages/payment/orders/index",
+      "text": "全部",
+      "eventData": {
+        "detail": {},
+        "changedTouches": [
+          {
+            "clientX": 67.29686737060547,
+            "clientY": 101.53123474121094,
+            "pageX": 67.29686737060547,
+            "pageY": 101.53123474121094,
+            "screenX": 366,
+            "screenY": 157
+          }
+        ],
+        "touches": []
+      },
+      "targetCandidates": [
+        "/page-layout/view/scroll-view/view/view/view[1]/view[1]"
+      ],
+      "timeStamp": 93501,
+      "waitfor": 80,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "view",
+      "command": "tap",
+      "target": "/page-layout/view/scroll-view/view/view/view[1]/view[1]",
+      "value": null,
+      "path": "packages/payment/orders/index",
+      "text": "全部",
+      "eventData": {
+        "detail": {
+          "x": 67.29686737060547,
+          "y": 101.53123474121094
+        },
+        "changedTouches": [
+          {
+            "clientX": 67.29686737060547,
+            "clientY": 101.53123474121094,
+            "force": 1,
+            "pageX": 67.29686737060547,
+            "pageY": 101.53123474121094,
+            "screenX": 366,
+            "screenY": 157
+          }
+        ],
+        "touches": [
+          {
+            "clientX": 67.29686737060547,
+            "clientY": 101.53123474121094,
+            "force": 1,
+            "pageX": 67.29686737060547,
+            "pageY": 101.53123474121094,
+            "screenX": 366,
+            "screenY": 157
+          }
+        ]
+      },
+      "targetCandidates": [
+        "/page-layout/view/scroll-view/view/view/view[1]/view[1]"
+      ],
+      "timeStamp": 93501,
+      "waitfor": 0,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "image",
+      "command": "touchstart",
+      "target": "/page-layout/view/top-bar/view/view/button/image",
+      "value": null,
+      "path": "packages/payment/orders/index",
+      "text": "",
+      "eventData": {
+        "detail": {},
+        "changedTouches": [
+          {
+            "clientX": 36.53125,
+            "clientY": 72.296875,
+            "force": 1,
+            "pageX": 36.53125,
+            "pageY": 72.296875,
+            "screenX": 346,
+            "screenY": 138
+          }
+        ],
+        "touches": [
+          {
+            "clientX": 36.53125,
+            "clientY": 72.296875,
+            "force": 1,
+            "pageX": 36.53125,
+            "pageY": 72.296875,
+            "screenX": 346,
+            "screenY": 138
+          }
+        ]
+      },
+      "targetCandidates": [
+        "/page-layout/view/top-bar/view/view/button/image"
+      ],
+      "timeStamp": 94077,
+      "waitfor": 576,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "image",
+      "command": "touchend",
+      "target": "/page-layout/view/top-bar/view/view/button/image",
+      "value": null,
+      "path": "packages/payment/orders/index",
+      "text": "",
+      "eventData": {
+        "detail": {},
+        "changedTouches": [
+          {
+            "clientX": 36.53125,
+            "clientY": 72.296875,
+            "pageX": 36.53125,
+            "pageY": 72.296875,
+            "screenX": 346,
+            "screenY": 138
+          }
+        ],
+        "touches": []
+      },
+      "targetCandidates": [
+        "/page-layout/view/top-bar/view/view/button/image"
+      ],
+      "timeStamp": 94142,
+      "waitfor": 65,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "tagName": "image",
+      "command": "tap",
+      "target": "/page-layout/view/top-bar/view/view/button/image",
+      "value": null,
+      "path": "packages/payment/orders/index",
+      "text": "",
+      "eventData": {
+        "detail": {
+          "x": 36.53125,
+          "y": 72.296875
+        },
+        "changedTouches": [
+          {
+            "clientX": 36.53125,
+            "clientY": 72.296875,
+            "force": 1,
+            "pageX": 36.53125,
+            "pageY": 72.296875,
+            "screenX": 346,
+            "screenY": 138
+          }
+        ],
+        "touches": [
+          {
+            "clientX": 36.53125,
+            "clientY": 72.296875,
+            "force": 1,
+            "pageX": 36.53125,
+            "pageY": 72.296875,
+            "screenX": 346,
+            "screenY": 138
+          }
+        ]
+      },
+      "targetCandidates": [
+        "/page-layout/view/top-bar/view/view/button/image"
+      ],
+      "timeStamp": 94142,
+      "waitfor": 0,
+      "desc": "",
+      "commandType": "operate",
+      "layer": "pageframe"
+    },
+    {
+      "timeStamp": 98316,
+      "waitfor": 4174,
+      "desc": "",
+      "layer": "tool",
+      "commandType": "operate",
+      "command": "stopRecord"
+    }
+  ]
+}
