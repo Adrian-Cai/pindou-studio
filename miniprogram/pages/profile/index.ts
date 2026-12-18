@@ -1,4 +1,4 @@
-import { normalizeAvatarUrl } from '../../config/api'
+import { buildShareCoverUrl, normalizeAvatarUrl } from '../../config/api'
 import { DAILY_FREE_DOWNLOAD_QUOTA, appStore } from '../../store/app-store'
 import { authStore } from '../../store/auth-store'
 import { isQqEnvironment } from '../../config/platform'
@@ -89,7 +89,7 @@ Page({
     return {
       title: '一起体验拼豆创作',
       path: '/pages/profile/index',
-      imageUrl: '/assets/samples/share-profile.jpg',
+      imageUrl: buildShareCoverUrl('profile'),
     }
   },
 

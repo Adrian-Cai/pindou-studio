@@ -1,5 +1,6 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { serveDomainVerificationFile } from "./domain-verification";
+import { serveShareCover } from "./share-covers";
 import { TEXT_IMAGE_SIZES } from '../modules/ai/text-image-options';
 import { getLegalDocument } from "../modules/legal/legal-document-service";
 import { handleVirtualPayNotifyRoute } from "./virtual-pay-notify-route";
@@ -109,6 +110,8 @@ export function createHttpApplication(dependencies: HttpApplicationDependencies)
           return;
         }
       }
+
+      if (serveShareCover(request, response, url)) return;
 
       if (request.method === "POST" && url.pathname === "/api/auth/login") {
         const body = await readJsonObject(request);

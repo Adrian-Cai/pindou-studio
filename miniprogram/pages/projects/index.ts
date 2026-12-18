@@ -7,6 +7,7 @@
  * 关键点：AI 生成任务是 appStore.works 里的真实作品记录；未完成的文生图失败任务只在列表展示占位卡，
  *       不伪装成已保存作品。封面加载失败回退到占位图（COVER_FALLBACK_PATH）。
  */
+import { buildShareCoverUrl } from '../../config/api'
 import { isAiTaskWork, isWorkDraft, type WorkItem } from '../../models/pattern'
 import {
   cloudDetailToDraft,
@@ -107,7 +108,7 @@ Page({
     return {
       title: '来看看我做的拼豆作品',
       path: `/pages/projects/index?tab=${this.data.activeTab}`,
-      imageUrl: imageUrl || '/assets/samples/share-projects.jpg',
+      imageUrl: imageUrl || buildShareCoverUrl('projects'),
     }
   },
 

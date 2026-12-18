@@ -28,6 +28,14 @@ const ALLOWED_EXTENSIONS = ['.svg', '.png', '.jpg', '.jpeg']
 /** 显式禁止的格式：本地 webp 在真机上不会被解码（见文件头说明）。 */
 const FORBIDDEN_EXTENSIONS = ['.webp']
 
+/** 微信代码质量检查「图片和音频资源大小应不超过 200K」的字节上限与统计范围。 */
+const MAX_PACKAGE_MEDIA_BYTES = 200 * 1024
+const PACKAGE_MEDIA_EXTENSIONS = new Set([
+  '.svg', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.bmp', '.ico',
+  '.mp3', '.wav', '.aac', '.m4a', '.ogg', '.flac',
+])
+const PACK_IGNORED_DIRECTORIES = new Set(['test-assets', 'tests'])
+
 /** 需要扫描引用的源码文件类型。 */
 const SCANNED_EXTENSIONS = ['.ts', '.js', '.wxml', '.wxss', '.json']
 
@@ -102,4 +110,18 @@ test('源码引用的本地图片必须真实存在，且格式在白名单内',
 
   assert.deepEqual(missing, [], '以下本地图片被引用但文件不存在，真机上只表现为空白')
   assert.deepEqual(illegalFormat, [], `本地图片扩展名必须是 ${ALLOWED_EXTENSIONS.join(' / ')}`)
+})
+
+test('包内图片与音频资源总大小不得超过 200KB', () => {
+  const mediaFiles = listFiles(miniprogramRoot).filter((file) => {
+    const relative = path.relative(miniprogramRoot, file).split(path.sep)
+    if (relative.some((segment) => PACK_IGNORED_DIRECTORIES.has(segment))) return false
+    return PACKAGE_MEDIA_EXTENSIONS.has(path.extname(file).toLowerCase())
+  })
+
+  const totalBytes = mediaFiles.reduce((sum, file) => sum + fs.statSync(file).size, 0)
+  assert.ok(
+    totalBytes <= MAX_PACKAGE_MEDIA_BYTES,
+    `包内图片与音频总大小为 ${(totalBytes / 1024).toFixed(2)} KB，超过 200 KB 上限`,
+  )
 })

@@ -1,3 +1,4 @@
+import { buildShareCoverUrl } from '../../config/api'
 import { DEFAULT_PATTERN_SETTINGS } from '../../config/product'
 import { TEXT_INSPIRATIONS } from '../../config/text-inspirations'
 import { chooseSourceImage, createDraft, persistImage, prepareImageForContentSecurity } from '../../services/image-service'
@@ -154,7 +155,7 @@ Page({
     return {
       title: '一起把灵感做成拼豆作品',
       path: '/pages/create/index',
-      imageUrl: '/assets/samples/share-create.jpg',
+      imageUrl: buildShareCoverUrl('create'),
     }
   },
 

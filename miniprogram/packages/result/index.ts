@@ -25,6 +25,7 @@ import {
   setCloudFavorite,
 } from '../../services/work-service'
 import { DAILY_FREE_DOWNLOAD_QUOTA, appStore } from '../../store/app-store'
+import { buildShareCoverUrl } from '../../config/api'
 import { isQqEnvironment } from '../../config/platform'
 import { authStore } from '../../store/auth-store'
 import { checkTextContent } from '../../services/content-security-service'
@@ -638,7 +639,7 @@ Page({
     return {
       title: '看看我刚生成的拼豆图纸',
       path: '/pages/home/index',
-      imageUrl: '/assets/samples/share-result.jpg',
+      imageUrl: buildShareCoverUrl('result'),
     }
   },
 })

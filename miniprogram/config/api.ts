@@ -33,6 +33,12 @@ export function buildApiUrl(path: string): string {
   return `${getApiBaseUrl()}${path}`
 }
 
+export type ShareCoverName = 'home' | 'create' | 'projects' | 'profile' | 'result'
+
+export function buildShareCoverUrl(name: ShareCoverName): string {
+  return buildApiUrl(`/api/media/share/share-${name}.jpg`)
+}
+
 export function buildAiFileUrl(value: string): string {
   const url = value.trim()
   if (!url) throw new ApiConfigurationError('AI 输出地址不能为空')
