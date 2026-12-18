@@ -238,6 +238,118 @@ export function removePersistedWorkImage(filePath: string): void {
   }
 }
 
+/** 生成带本地时间戳的默认导出文件名（如 `未命名作品_成品图_20261218_211530.png`）。 */
+export function buildDefaultImageFileName(
+  baseName: string,
+  sourceFilePath: string,
+  now = new Date(),
+): string {
+  const cleanedBase = baseName
+    .trim()
+    .replace(/[\\/:*?"<>|\u0000-\u001f\u007f\s]+/gu, '_')
+    .replace(/^_+|[_.\s]+$/gu, '')
+    .slice(0, 40)
+    .replace(/^_+|[_.\s]+$/gu, '')
+  const safeBase = cleanedBase || '拼豆图纸'
+  const pad = (value: number) => String(value).padStart(2, '0')
+  const timestamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`
+  return `${safeBase}_${timestamp}${exportImageExtension(sourceFilePath)}`
+}
+
+/**
+ * 为待保存图片生成带时间戳的默认文件名并保存到本地/相册。
+ * PC 端优先调用 wx.saveFileToDisk 预填文件名；不支持时降级走 wx.saveImageToPhotosAlbum。
+ */
+export async function saveImageWithDefaultName(
+  sourceFilePath: string,
+  baseName: string,
+): Promise<void> {
+  const fileName = buildDefaultImageFileName(baseName, sourceFilePath)
+  let stagedPath: string | null = null
+  let targetPath = sourceFilePath
+  const userDataPath = wx.env?.USER_DATA_PATH
+  if (userDataPath) {
+    const exportDirectory = `${userDataPath}/pindou-exports`
+    const candidatePath = `${exportDirectory}/${fileName}`
+    try {
+      ensureDirectory(exportDirectory)
+      await copyFile(sourceFilePath, candidatePath)
+      stagedPath = candidatePath
+      targetPath = candidatePath
+    } catch (error) {
+      console.warn('生成默认命名导出文件失败，回退使用原路径', error)
+    }
+  }
+
+  const saveToAlbum = () => new Promise<void>((resolve, reject) => {
+    wx.saveImageToPhotosAlbum({
+      filePath: targetPath,
+      success: () => resolve(),
+      fail: (error) => reject(new Error(error.errMsg || '保存失败')),
+    })
+  })
+
+  try {
+    const platform = readRuntimePlatform()
+    const isDesktopOrDevtools = platform === 'windows' || platform === 'mac' || platform === 'devtools'
+    if (isDesktopOrDevtools && typeof wx.saveFileToDisk === 'function') {
+      try {
+        await new Promise<void>((resolve, reject) => {
+          wx.saveFileToDisk({
+            filePath: targetPath,
+            success: () => resolve(),
+            fail: (error) => reject(new Error(error.errMsg || '保存失败')),
+          })
+        })
+        return
+      } catch (error) {
+        const message = error instanceof Error ? error.message : ''
+        if (!/not support|unimplemented|not implemented|不支持/i.test(message)) {
+          throw error
+        }
+      }
+    }
+    await saveToAlbum()
+  } finally {
+    if (stagedPath) {
+      try {
+        wx.getFileSystemManager().unlinkSync(stagedPath)
+      } catch {
+        // 清理临时导出副本失败不影响主保存结果
+      }
+    }
+  }
+}
+
+function readRuntimePlatform(): string {
+  try {
+    const devicePlatform = wx.getDeviceInfo?.()?.platform
+    if (typeof devicePlatform === 'string' && devicePlatform) {
+      return devicePlatform.toLowerCase()
+    }
+  } catch {
+    // 忽略并尝试回退 getSystemInfoSync
+  }
+  try {
+    const systemPlatform = wx.getSystemInfoSync?.()?.platform
+    if (typeof systemPlatform === 'string' && systemPlatform) {
+      return systemPlatform.toLowerCase()
+    }
+  } catch {
+    // 忽略不可用环境
+  }
+  return ''
+}
+
+function exportImageExtension(filePath: string): string {
+  const matched = /\.(\w+)(?:[?#].*)?$/u.exec(filePath.trim())
+  const extension = matched?.[1]?.toLowerCase()
+  if (extension === 'png' || extension === 'jpg' || extension === 'jpeg' || extension === 'webp') {
+    return `.${extension}`
+  }
+  return '.png'
+}
+
 function ensureDirectory(directory: string): void {
   const fs = wx.getFileSystemManager()
   // 目录已存在时 mkdirSync 仍会抛 "file already exists"（微信已知行为，recursive:true 也拦不住），

@@ -15,6 +15,7 @@ import {
 } from '../../../services/download-service'
 import { appStore } from '../../../store/app-store'
 import { authStore } from '../../../store/auth-store'
+import { saveImageWithDefaultName } from '../../../services/image-service'
 
 export interface DownloadCanvasContext {
   fillStyle: string
@@ -102,15 +103,22 @@ export function drawPaletteDownload(
   })
 }
 
-/** 把临时图片保存到系统相册；用户拒绝授权或取消会 reject。 */
-export function saveImageToAlbum(filePath: string): Promise<void> {
-  return new Promise((resolve, reject) => {
-    wx.saveImageToPhotosAlbum({
-      filePath,
-      success: () => resolve(),
-      fail: (error) => reject(new Error(error.errMsg || '保存失败')),
-    })
-  })
+const DOWNLOAD_TYPE_LABELS: Record<DownloadFileType, string> = {
+  preview: '成品图',
+  chart: '施工图',
+  materials: '材料清单',
+  palette: '色板参考',
+}
+
+/** 把临时图片按带时间戳的默认文件名保存到本地/系统相册；用户拒绝授权或取消会 reject。 */
+export function saveImageToAlbum(
+  filePath: string,
+  options?: { workTitle?: string; fileType?: DownloadFileType },
+): Promise<void> {
+  const workTitle = options?.workTitle?.trim() || '拼豆图纸'
+  const typeLabel = options?.fileType ? DOWNLOAD_TYPE_LABELS[options.fileType] : ''
+  const baseName = typeLabel ? `${workTitle}_${typeLabel}` : workTitle
+  return saveImageWithDefaultName(filePath, baseName)
 }
 
 /** 把下载/保存异常映射成用户友好的提示文案（未扣次数等场景单独说明）。 */

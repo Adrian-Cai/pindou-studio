@@ -1,4 +1,5 @@
 import { createIdempotencyKey } from '../../../services/ai-task-store'
+import { saveImageWithDefaultName } from '../../../services/image-service'
 import {
   createTextGeneration,
   fetchTextGenerationOptions,
@@ -199,13 +200,7 @@ Page({
         this._savedImageWork = savedWork
         this._workImagePath = source
       }
-      await new Promise<void>((resolve, reject) => {
-        wx.saveImageToPhotosAlbum({
-          filePath: source,
-          success: () => resolve(),
-          fail: (error) => reject(new Error(error.errMsg || '保存失败')),
-        })
-      })
+      await saveImageWithDefaultName(source, 'AI拼豆原图')
       wx.showToast({ title: '已保存到相册', icon: 'success' })
     } catch (error) {
       const message = error instanceof Error ? error.message : ''

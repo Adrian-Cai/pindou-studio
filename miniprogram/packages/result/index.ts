@@ -424,7 +424,10 @@ Page({
 
     try {
       const filePath = await this.createDownloadImage(fileType)
-      await saveImageToAlbum(filePath)
+      await saveImageToAlbum(filePath, {
+        workTitle: this.data.summary?.title,
+        fileType,
+      })
 
       const draft = this.data.draft
       const summary = this.data.summary
