@@ -25,7 +25,9 @@ export interface PatternCanvasContext {
   rect(x: number, y: number, width: number, height: number): void
   clip(): void
   fillRect(x: number, y: number, width: number, height: number): void
+  clearRect?(x: number, y: number, width: number, height: number): void
   beginPath(): void
+  closePath?(): void
   moveTo(x: number, y: number): void
   lineTo(x: number, y: number): void
   stroke(): void

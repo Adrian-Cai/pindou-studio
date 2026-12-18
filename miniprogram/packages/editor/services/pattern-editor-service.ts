@@ -66,6 +66,23 @@ export function applyPatch(cells: PatternCell[], patch: EditPatch, side: 'before
   patch.indexes.forEach((index, i) => { cells[index] = values[i] })
 }
 
+function traceRoundedRect(
+  context: PatternCanvasContext,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  radius: number,
+): void {
+  const r = Math.max(0, Math.min(radius, width / 2, height / 2))
+  context.beginPath()
+  context.arc(x + r, y + r, r, Math.PI, Math.PI * 1.5)
+  context.arc(x + width - r, y + r, r, Math.PI * 1.5, Math.PI * 2)
+  context.arc(x + width - r, y + height - r, r, 0, Math.PI * 0.5)
+  context.arc(x + r, y + height - r, r, Math.PI * 0.5, Math.PI)
+  context.closePath?.()
+}
+
 /** 鍦ㄥ浐瀹?viewport Canvas 鍐呮寜褰撳墠瑙嗗浘鍙樻崲缁樺埗锛屼粎閬嶅巻鍙 grid cell銆?*/
 export function drawPatternViewport(
   context: PatternCanvasContext,
@@ -78,8 +95,7 @@ export function drawPatternViewport(
 ): void {
   const axisWidth = board.left
   const axisHeight = board.top
-  context.fillStyle = '#ffffff'
-  context.fillRect(0, 0, canvasWidth, canvasHeight)
+  context.clearRect?.(0, 0, canvasWidth, canvasHeight)
   const columns = draft.settings.width
   const rows = draft.settings.height
   // 缩放或格子尺寸退化到 <=0 时，下面所有除法都会产出 NaN/Infinity，
@@ -88,9 +104,31 @@ export function drawPatternViewport(
   if (transform.scale <= 0 || image.cellWidth <= 0 || image.cellHeight <= 0) return
   const cellWidth = image.cellWidth * transform.scale
   const cellHeight = image.cellHeight * transform.scale
-  // 图片以中间图纸区域为锚点；四边标尺不随画布移动。
+  // 图片以中间图纸区域为锚点；四边标尺紧贴可见图纸边界。
   const imageLeft = board.left + board.width / 2 + transform.translateX - image.width * transform.scale / 2
   const imageTop = board.top + board.height / 2 + transform.translateY - image.height * transform.scale / 2
+  const imageRight = imageLeft + columns * cellWidth
+  const imageBottom = imageTop + rows * cellHeight
+  const frameLeft = Math.max(board.left, imageLeft)
+  const frameTop = Math.max(board.top, imageTop)
+  const frameRight = Math.min(board.left + board.width, imageRight)
+  const frameBottom = Math.min(board.top + board.height, imageBottom)
+  const frameWidth = frameRight - frameLeft
+  const frameHeight = frameBottom - frameTop
+  if (frameWidth <= 0 || frameHeight <= 0) return
+
+  const bottomAxisHeight = canvasHeight - board.top - board.height
+  const rightAxisWidth = canvasWidth - board.left - board.width
+  const outerLeft = frameLeft - axisWidth
+  const outerTop = frameTop - axisHeight
+  const outerWidth = frameWidth + axisWidth + rightAxisWidth
+  const outerHeight = frameHeight + axisHeight + bottomAxisHeight
+  const cardRadius = 6
+
+  traceRoundedRect(context, outerLeft, outerTop, outerWidth, outerHeight, cardRadius)
+  context.fillStyle = '#ffffff'
+  context.fill()
+
   // 只遍历落在 viewport 内的格子，避免整图重绘（大图缩放时性能关键）
   const firstColumn = Math.max(0, Math.floor((board.left - imageLeft) / cellWidth))
   const lastColumn = Math.min(columns - 1, Math.floor((board.left + board.width - imageLeft) / cellWidth))
@@ -98,12 +136,9 @@ export function drawPatternViewport(
   const lastRow = Math.min(rows - 1, Math.floor((board.top + board.height - imageTop) / cellHeight))
   const radius = Math.min(cellWidth, cellHeight) * 0.44
 
-  const imageRight = imageLeft + columns * cellWidth
-  const imageBottom = imageTop + rows * cellHeight
-
   context.save()
   context.beginPath()
-  context.rect(board.left, board.top, board.width, board.height)
+  context.rect(frameLeft, frameTop, frameWidth, frameHeight)
   context.clip()
   context.fillStyle = '#f7f7f7'
   context.fillRect(imageLeft, imageTop, imageRight - imageLeft, imageBottom - imageTop)
@@ -156,8 +191,6 @@ export function drawPatternViewport(
   context.restore()
 
   context.globalAlpha = 1
-  const bottomAxisHeight = canvasHeight - board.top - board.height
-  const rightAxisWidth = canvasWidth - board.left - board.width
   const getTickLength = (axisSize: number, major: boolean) => (
     major
       ? Math.max(4, Math.min(8, axisSize * 0.28))
@@ -168,10 +201,10 @@ export function drawPatternViewport(
   const leftMajorLen = getTickLength(axisWidth, true)
   const rightMajorLen = getTickLength(rightAxisWidth, true)
   // 文字放在主刻度线外侧独立区域正中，确保刻度线与数字彻底分离不叠压
-  const topLabelY = (axisHeight - topMajorLen) / 2
-  const bottomLabelY = board.top + board.height + bottomMajorLen + (bottomAxisHeight - bottomMajorLen) / 2
-  const leftLabelX = (axisWidth - leftMajorLen) / 2
-  const rightLabelX = board.left + board.width + rightMajorLen + (rightAxisWidth - rightMajorLen) / 2
+  const topLabelY = frameTop - topMajorLen - (axisHeight - topMajorLen) / 2
+  const bottomLabelY = frameBottom + bottomMajorLen + (bottomAxisHeight - bottomMajorLen) / 2
+  const leftLabelX = frameLeft - leftMajorLen - (axisWidth - leftMajorLen) / 2
+  const rightLabelX = frameRight + rightMajorLen + (rightAxisWidth - rightMajorLen) / 2
   const baseFontSize = Math.max(8, Math.min(11, Math.min(axisWidth, axisHeight) * 0.4))
   const rowLabelBand = Math.max(1, Math.min(axisWidth - leftMajorLen, rightAxisWidth - rightMajorLen))
   const rowFontSize = String(rows).length >= 3
@@ -179,17 +212,17 @@ export function drawPatternViewport(
     : baseFontSize
   const columnTicks = buildCoordinateTicks(columns, rows, cellWidth)
   const rowTicks = buildCoordinateTicks(rows, columns, cellHeight)
-  const visibleLeft = board.left - axisWidth
-  const visibleRight = board.left + board.width + rightAxisWidth
-  const visibleTop = board.top - axisHeight
-  const visibleBottom = board.top + board.height + bottomAxisHeight
+  const visibleLeft = outerLeft
+  const visibleRight = outerLeft + outerWidth
+  const visibleTop = outerTop
+  const visibleBottom = outerTop + outerHeight
 
   context.textAlign = 'center'
   context.textBaseline = 'middle'
   context.save()
   context.beginPath()
-  context.rect(board.left, 0, board.width, board.top)
-  context.rect(board.left, board.top + board.height, board.width, bottomAxisHeight)
+  context.rect(frameLeft, outerTop, frameWidth, axisHeight)
+  context.rect(frameLeft, frameBottom, frameWidth, bottomAxisHeight)
   context.clip()
   for (const major of [false, true]) {
     context.beginPath()
@@ -199,10 +232,10 @@ export function drawPatternViewport(
       if (tick.major !== major) return
       const x = imageLeft + (tick.coordinate - 0.5) * cellWidth
       if (x < visibleLeft || x > visibleRight) return
-      context.moveTo(x, board.top - topLength)
-      context.lineTo(x, board.top)
-      context.moveTo(x, board.top + board.height)
-      context.lineTo(x, board.top + board.height + bottomLength)
+      context.moveTo(x, frameTop - topLength)
+      context.lineTo(x, frameTop)
+      context.moveTo(x, frameBottom)
+      context.lineTo(x, frameBottom + bottomLength)
     })
     context.strokeStyle = major ? '#8391a1' : '#aeb8c4'
     context.lineWidth = major ? 1 : 0.6
@@ -221,8 +254,8 @@ export function drawPatternViewport(
 
   context.save()
   context.beginPath()
-  context.rect(0, board.top, board.left, board.height)
-  context.rect(board.left + board.width, board.top, rightAxisWidth, board.height)
+  context.rect(outerLeft, frameTop, axisWidth, frameHeight)
+  context.rect(frameRight, frameTop, rightAxisWidth, frameHeight)
   context.clip()
   for (const major of [false, true]) {
     context.beginPath()
@@ -232,10 +265,10 @@ export function drawPatternViewport(
       if (tick.major !== major) return
       const y = imageTop + (tick.coordinate - 0.5) * cellHeight
       if (y < visibleTop || y > visibleBottom) return
-      context.moveTo(board.left - leftLength, y)
-      context.lineTo(board.left, y)
-      context.moveTo(board.left + board.width, y)
-      context.lineTo(board.left + board.width + rightLength, y)
+      context.moveTo(frameLeft - leftLength, y)
+      context.lineTo(frameLeft, y)
+      context.moveTo(frameRight, y)
+      context.lineTo(frameRight + rightLength, y)
     })
     context.strokeStyle = major ? '#8391a1' : '#aeb8c4'
     context.lineWidth = major ? 1 : 0.6
@@ -252,6 +285,18 @@ export function drawPatternViewport(
   })
   context.restore()
   context.textBaseline = 'alphabetic'
+
+  traceRoundedRect(
+    context,
+    outerLeft + 0.5,
+    outerTop + 0.5,
+    Math.max(0, outerWidth - 1),
+    Math.max(0, outerHeight - 1),
+    cardRadius,
+  )
+  context.strokeStyle = '#eeeeee'
+  context.lineWidth = 1
+  context.stroke()
 }
 
 /**

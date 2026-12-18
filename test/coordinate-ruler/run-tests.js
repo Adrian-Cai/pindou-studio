@@ -23,7 +23,7 @@ const context = {
   font: '',
   textAlign: 'left',
   textBaseline: 'alphabetic',
-  save() {}, restore() {}, rect() {}, clip() {}, fillRect() {}, beginPath() {},
+  save() {}, restore() {}, rect() {}, clip() {}, fillRect() {}, clearRect() {}, beginPath() {}, closePath() {},
   moveTo(x, y) { currentPoint = { x, y } },
   lineTo(x, y) {
     if (currentPoint) segmentsDrawn.push({ x1: currentPoint.x, y1: currentPoint.y, x2: x, y2: y, strokeStyle: this.strokeStyle })
@@ -107,6 +107,39 @@ assert(firstRowLabel.x < tallBoard.left - Math.max(4, Math.min(8, tallBoard.left
 const verticalGridLines = segmentsDrawn.filter((seg) => seg.x1 === seg.x2 && seg.y1 !== seg.y2 && seg.y2 - seg.y1 > 50)
 assert(verticalGridLines.length > 0)
 assert(verticalGridLines.every((seg) => seg.y1 === expectedImageTop && seg.y2 === expectedImageBottom))
+// 上下标尺刻度线段与数字应紧贴 expectedImageTop / expectedImageBottom，而不是悬停在 tallBoard 边缘
+const topTicks1x = segmentsDrawn.filter((seg) => seg.x1 === seg.x2 && seg.y2 === expectedImageTop)
+const bottomTicks1x = segmentsDrawn.filter((seg) => seg.x1 === seg.x2 && seg.y1 === expectedImageBottom)
+assert(topTicks1x.length > 0 && bottomTicks1x.length > 0)
+assert(!segmentsDrawn.some((seg) => seg.x1 === seg.x2 && (seg.y2 === tallBoard.top || seg.y1 === tallBoard.top + tallBoard.height)))
+const topColumnLabel1x = labelsDrawn.find((item) => item.text === '10' && item.y < expectedImageTop)
+const bottomColumnLabel1x = labelsDrawn.find((item) => item.text === '10' && item.y > expectedImageBottom)
+assert(topColumnLabel1x && topColumnLabel1x.y > expectedImageTop - tallBoard.top && topColumnLabel1x.y < expectedImageTop)
+assert(bottomColumnLabel1x && bottomColumnLabel1x.y > expectedImageBottom && bottomColumnLabel1x.y < expectedImageBottom + tallBoard.top)
+
+// 竖长图纸（32x64）在正方形工作区内 1x 状态下，左右标尺紧贴 expectedImageLeft / expectedImageRight
+labelsDrawn.length = 0
+segmentsDrawn.length = 0
+const portraitDraft = { settings: { width: 32, height: 64 }, cells: Array(2048).fill({ color: 'transparent' }) }
+const squareBoard = { left: 22, top: 22, width: 320, height: 320 }
+const fittedPortrait = editor.calculateFittedImageSize(squareBoard.width, squareBoard.height, 32, 64)
+editor.drawPatternViewport(context, 364, 364, squareBoard, fittedPortrait, { scale: 1, translateX: 0, translateY: 0 }, portraitDraft)
+const expectedImageLeft = squareBoard.left + (squareBoard.width - fittedPortrait.width) / 2
+const expectedImageRight = expectedImageLeft + fittedPortrait.width
+const leftTicks = segmentsDrawn.filter((seg) => seg.y1 === seg.y2 && seg.x2 === expectedImageLeft)
+const rightTicks = segmentsDrawn.filter((seg) => seg.y1 === seg.y2 && seg.x1 === expectedImageRight)
+assert(leftTicks.length > 0 && rightTicks.length > 0)
+const leftRowLabel = labelsDrawn.find((item) => item.text === '10' && item.x < expectedImageLeft)
+const rightRowLabel = labelsDrawn.find((item) => item.text === '10' && item.x > expectedImageRight)
+assert(leftRowLabel && leftRowLabel.x > expectedImageLeft - squareBoard.left && leftRowLabel.x < expectedImageLeft)
+assert(rightRowLabel && rightRowLabel.x > expectedImageRight && rightRowLabel.x < expectedImageRight + squareBoard.left)
+
+// 非正方形工作区（tallBoard）放大 2x 后，图纸超出 board 范围，上下标尺回归 tallBoard 边缘以释放最大视野
+labelsDrawn.length = 0
+segmentsDrawn.length = 0
+editor.drawPatternViewport(context, 364, 464, tallBoard, fitted64, { scale: 2, translateX: 0, translateY: 0 }, draft64)
+assert(segmentsDrawn.some((seg) => seg.x1 === seg.x2 && seg.y2 === tallBoard.top))
+assert(segmentsDrawn.some((seg) => seg.x1 === seg.x2 && seg.y1 === tallBoard.top + tallBoard.height))
 
 const viewport = { left: 10, top: 20, width: 200, height: 200 }
 const image = { width: 200, height: 200, cellWidth: 10, cellHeight: 10 }
